@@ -2529,6 +2529,9 @@ _SIGNIN_PER_IP_HOUR = 12
 # addresses still stops here, which bounds what our sender domain can be
 # made to emit (and its reputation). Real use is a handful a month.
 _SIGNIN_GLOBAL_HOUR = 60
+# Addresses with no account yet may use only part of it, so a spray of
+# made-up addresses can't lock existing users out of signing in.
+_SIGNIN_NEW_HOUR = 40
 _signin_email_hits: dict[str, list[float]] = {}
 _signin_ip_hits: dict[str, list[float]] = {}
 _signin_global_hits: list[float] = []
@@ -2541,7 +2544,21 @@ def _prune(store: dict, now: float) -> None:
         del store[key]
 
 
-def _signin_allowed(email: str, ip: str) -> bool:
+def _signin_global_used() -> int:
+    now = time.time()
+    return sum(1 for t in _signin_global_hits if now - t < 3600)
+
+
+def _signin_allowed(email: str, ip: str, known: bool = False) -> bool:
+    return _signin_check(email, ip, known) == "ok"
+
+
+def _signin_check(email: str, ip: str, known: bool = False) -> str:
+    """Returns "ok" to send, "limited" to answer 429, or "quiet" for an
+    address with no account once new addresses have used their share: that
+    one gets the normal success text and no email. A 429 there would tell
+    a prober which addresses have accounts, since a known one still gets
+    through."""
     now = time.time()
 
     def ok(store: dict, key: str, cap: int) -> bool:
@@ -2556,19 +2573,25 @@ def _signin_allowed(email: str, ip: str) -> bool:
     _signin_global_hits[:] = [t for t in _signin_global_hits if now - t < 3600]
     if len(_signin_global_hits) >= _SIGNIN_GLOBAL_HOUR:
         log.warning("signin-link: global hourly cap reached")
-        return False
+        return "limited"
     if len(_signin_email_hits) > 5000:
         _prune(_signin_email_hits, now)
     if len(_signin_ip_hits) > 5000:
         _prune(_signin_ip_hits, now)
     # Check the email cap first, but only consume an IP token if the email
     # cap passed, so a blocked-victim retry does not burn the IP budget.
+    # Known and new addresses both pass through these, so their 429s look
+    # the same.
     if not ok(_signin_email_hits, email, _SIGNIN_PER_EMAIL_HOUR):
-        return False
+        return "limited"
     if not ok(_signin_ip_hits, ip, _SIGNIN_PER_IP_HOUR):
-        return False
+        return "limited"
+    if not known and len(_signin_global_hits) >= min(_SIGNIN_NEW_HOUR,
+                                                     _SIGNIN_GLOBAL_HOUR):
+        log.warning("signin-link: new-address share used up, not sending")
+        return "quiet"
     _signin_global_hits.append(now)
-    return True
+    return "ok"
 
 
 async def api_signin_link(request: Request):
@@ -2586,9 +2609,19 @@ async def api_signin_link(request: Request):
     if not ("@" in email and "." in email.rsplit("@", 1)[-1]):
         return PlainTextResponse("Enter a valid email address.",
                                  status_code=400)
-    if not _signin_allowed(email, client_key(request)):
+    # Only once new addresses have used their share is it worth a lookup.
+    known = False
+    if _signin_global_used() >= min(_SIGNIN_NEW_HOUR, _SIGNIN_GLOBAL_HOUR):
+        try:
+            known = await watch.get_store().has_user_email(email)
+        except Exception:  # noqa: BLE001
+            log.warning("signin-link: account lookup failed")
+    verdict = _signin_check(email, client_key(request), known=known)
+    if verdict == "limited":
         return PlainTextResponse("Too many sign-in requests. Wait a bit "
                                  "and try again.", status_code=429)
+    if verdict == "quiet":
+        return PlainTextResponse("Check your inbox for a sign-in link.")
     link = await asyncio.to_thread(watch.generate_signin_link, email)
     if not link:
         log.error("signin-link: could not mint a link")

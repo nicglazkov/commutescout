@@ -57,6 +57,7 @@ def _fresh_caps(monkeypatch, global_cap):
     monkeypatch.setattr(demo_app, "_signin_ip_hits", {})
     monkeypatch.setattr(demo_app, "_signin_global_hits", [])
     monkeypatch.setattr(demo_app, "_SIGNIN_GLOBAL_HOUR", global_cap)
+    monkeypatch.setattr(demo_app, "_SIGNIN_NEW_HOUR", global_cap)
 
 
 def test_flooding_the_tables_does_not_reset_a_victims_cap(monkeypatch):
@@ -77,6 +78,52 @@ def test_global_hourly_ceiling(monkeypatch):
     assert all(demo_app._signin_allowed(f"u{i}@x.co", f"9.9.9.{i}")
                for i in range(3))
     assert not demo_app._signin_allowed("u9@x.co", "9.9.9.9")
+
+
+def test_part_of_the_ceiling_is_kept_for_existing_accounts(monkeypatch):
+    """A spray of made-up addresses stops early; a real user still gets in."""
+    _fresh_caps(monkeypatch, 3)
+    monkeypatch.setattr(demo_app, "_SIGNIN_NEW_HOUR", 2)
+    assert demo_app._signin_allowed("a@x.co", "9.9.9.1")
+    assert demo_app._signin_allowed("b@x.co", "9.9.9.2")
+    assert not demo_app._signin_allowed("c@x.co", "9.9.9.3")
+    assert demo_app._signin_allowed("me@x.co", "9.9.9.4", known=True)
+    assert not demo_app._signin_allowed("you@x.co", "9.9.9.5", known=True)
+
+
+def test_the_account_lookup_only_runs_near_the_cap(client, monkeypatch):
+    looked = []
+
+    class Store:
+        async def has_user_email(self, email):
+            looked.append(email)
+            return True
+
+    monkeypatch.setattr(watch, "get_store", lambda: Store())
+    monkeypatch.setattr(demo_app, "_SIGNIN_NEW_HOUR", 1)
+    r = client.post("/api/signin-link", data={"email": "a@b.co", "website": ""})
+    assert r.status_code == 200 and looked == []
+    r = client.post("/api/signin-link", data={"email": "c@d.co", "website": ""})
+    assert r.status_code == 200 and looked == ["c@d.co"]
+
+
+def test_new_and_known_addresses_answer_the_same_past_the_share(client, monkeypatch):
+    """Once new addresses have used their share, an address with no account
+    gets the normal success text and no email. A 429 there would show a
+    prober which addresses have accounts."""
+    class Store:
+        async def has_user_email(self, email):
+            return email == "me@d.co"
+
+    monkeypatch.setattr(watch, "get_store", lambda: Store())
+    monkeypatch.setattr(demo_app, "_SIGNIN_NEW_HOUR", 1)
+    r = client.post("/api/signin-link", data={"email": "a@b.co", "website": ""})
+    assert r.status_code == 200 and len(client.sent) == 1
+    new = client.post("/api/signin-link", data={"email": "who@d.co", "website": ""})
+    known = client.post("/api/signin-link", data={"email": "me@d.co", "website": ""})
+    assert (new.status_code, new.text) == (known.status_code, known.text) == (
+        200, "Check your inbox for a sign-in link.")
+    assert len(client.sent) == 2
 
 
 def test_invalid_email_rejected(client):
