@@ -2900,10 +2900,12 @@ function inspectorActions(m, g) {
   }
   if (Number.isFinite(m.lat) && Number.isFinite(m.lon)) {
     button('inspask', 'Ask about this', false, () => {
-      const t = document.createElement('div');
-      t.innerHTML = String(alertRow(m, g).title || POP_LABEL[g] || 'this');
+      // Strip tags without running anything: a DOMParser document is inert,
+      // unlike innerHTML on a live element (feed text can carry <img onerror>).
+      const label = new DOMParser().parseFromString(
+        String(alertRow(m, g).title || POP_LABEL[g] || 'this'), 'text/html').body.textContent;
       if (isPhone()) closeInspector();
-      askAbout('What should I know about ' + t.textContent.trim() + ' at ' +
+      askAbout('What should I know about ' + label.trim() + ' at ' +
         m.lat.toFixed(4) + ', ' + m.lon.toFixed(4) + '?');
     });
   }
