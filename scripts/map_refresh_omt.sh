@@ -45,8 +45,11 @@ finish() {
   shutdown -h now
 }
 trap finish EXIT
-apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates python3 >/dev/null
-curl -sL -o pmtiles.tar.gz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates python3 unzip >/dev/null
+# Pinned tools, checked against the sha256 GitHub publishes for each asset.
+# This VM reads the R2 keys, so nothing unpinned runs on it.
+curl -fsSL -o pmtiles.tar.gz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pmtiles.tar.gz" | sha256sum -c -
 tar xzf pmtiles.tar.gz && chmod +x pmtiles && ./pmtiles version
 curl -s -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/attributes/us-states" > us-states.json
 curl -s -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/attributes/map-states-py" > map_states.py
@@ -72,7 +75,9 @@ gcloud storage cp index.json "$BUCKET/index.json" --cache-control="public, max-a
 # Cloudflare R2 is what the site and the apps read from (maps.commutescout.com,
 # no egress charge); GCS keeps a copy. The same files go there, the stable
 # names last. Keys come from Secret Manager, which the VM's account can read.
-curl -sSL https://rclone.org/install.sh | bash >/dev/null 2>&1 || true
+curl -fsSL -o rclone.zip https://github.com/rclone/rclone/releases/download/v1.76.0/rclone-v1.76.0-linux-amd64.zip
+echo "b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7  rclone.zip" | sha256sum -c -
+unzip -q -j rclone.zip rclone-v1.76.0-linux-amd64/rclone -d /usr/local/bin && rclone version | head -1
 tok() { curl -s -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])'; }
 secret() { curl -s -H "Authorization: Bearer \$(tok)" "https://secretmanager.googleapis.com/v1/projects/ca-roads-mcp/secrets/\$1/versions/latest:access" | python3 -c 'import sys,json,base64;print(base64.b64decode(json.load(sys.stdin)["payload"]["data"]).decode().strip())'; }
 mkdir -p /root/.config/rclone
