@@ -107,6 +107,25 @@ def test_the_account_lookup_only_runs_near_the_cap(client, monkeypatch):
     assert r.status_code == 200 and looked == ["c@d.co"]
 
 
+def test_new_and_known_addresses_answer_the_same_past_the_share(client, monkeypatch):
+    """Once new addresses have used their share, an address with no account
+    gets the normal success text and no email. A 429 there would show a
+    prober which addresses have accounts."""
+    class Store:
+        async def has_user_email(self, email):
+            return email == "me@d.co"
+
+    monkeypatch.setattr(watch, "get_store", lambda: Store())
+    monkeypatch.setattr(demo_app, "_SIGNIN_NEW_HOUR", 1)
+    r = client.post("/api/signin-link", data={"email": "a@b.co", "website": ""})
+    assert r.status_code == 200 and len(client.sent) == 1
+    new = client.post("/api/signin-link", data={"email": "who@d.co", "website": ""})
+    known = client.post("/api/signin-link", data={"email": "me@d.co", "website": ""})
+    assert (new.status_code, new.text) == (known.status_code, known.text) == (
+        200, "Check your inbox for a sign-in link.")
+    assert len(client.sent) == 2
+
+
 def test_invalid_email_rejected(client):
     r = client.post("/api/signin-link",
                     data={"email": "notanemail", "website": ""})
