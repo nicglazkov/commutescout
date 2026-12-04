@@ -279,6 +279,12 @@ class FirestoreStore:
         await self.db.collection("watch_users").document(uid).set(
             data, merge=True)
 
+    async def has_user_email(self, email: str) -> bool:
+        """Whether anyone has signed in with this (lowercased) address."""
+        q = self.db.collection("watch_users").where(
+            "email", "==", email.lower()).limit(1)
+        return bool(await q.get())
+
     async def list_users(self) -> list[dict]:
         out = []
         async for snap in self.db.collection("watch_users").stream():
