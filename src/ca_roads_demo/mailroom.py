@@ -369,6 +369,28 @@ def sender_verified(msg: dict) -> bool:
     return False
 
 
+def reply_target_trusted(msg: dict) -> bool:
+    """True when an automatic reply would go to someone the verified sender
+    speaks for.
+
+    sender_verified() only vouches for the From domain, but the reply goes
+    to Reply-To when there is one. Anyone with a domain that passes DMARC
+    could otherwise set Reply-To to a stranger and have this mailbox write
+    to them. Trusted: no Reply-To, a Reply-To on the From domain, or our
+    own contact form (sent by our domain, visitor in Reply-To)."""
+    if not sender_verified(msg):
+        return False
+    from_addr = parseaddr(_header(msg, "From"))[1].lower()
+    reply_to = parseaddr(_header(msg, "Reply-To"))[1].lower()
+    if not reply_to or reply_to == from_addr:
+        return True
+    from_dom = from_addr.rpartition("@")[2]
+    if from_dom == reply_to.rpartition("@")[2]:
+        return True
+    ours = MAIL_DOMAIN.lower()
+    return bool(ours) and (from_dom == ours or from_dom.endswith("." + ours))
+
+
 # ------------------------------------------------------------- the drafter
 
 SYSTEM = """\
@@ -706,7 +728,7 @@ async def _handle_thread(thread_id: str, new_ids: list[str],
     if lane == "auto":
         already_auto = any(labels["auto"] in (m.get("labelIds") or [])
                            for m in messages)
-        why_not = _may_autosend(target, sender_verified(last), already_auto,
+        why_not = _may_autosend(target, reply_target_trusted(last), already_auto,
                                 bool(settings.get("autosend")))
         if not why_not:
             await _gmail("POST", "/messages/send", json=payload)

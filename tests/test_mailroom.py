@@ -141,6 +141,29 @@ async def test_autosend_sends_once_per_thread_and_only_verified(box):
     assert not g2.sent and len(g2.drafts) == 1
 
 
+async def test_autosend_never_goes_to_a_reply_to_on_another_domain(box):
+    box.store.docs["settings"] = {"autosend": True}
+    g = box(FakeGmail(_msg(sender="x@attacker.test",
+                           Reply_To="victim@elsewhere.test")), lane="auto")
+    await mailroom.poll()
+    assert not g.sent and len(g.drafts) == 1
+    assert "could not be verified" in box.store.docs["log"]["entries"][0]["note"]
+
+
+def test_reply_target_trusted_cases(monkeypatch):
+    monkeypatch.setattr(mailroom, "MAIL_DOMAIN", "example.com")
+    assert mailroom.reply_target_trusted(_msg())
+    assert mailroom.reply_target_trusted(
+        _msg(sender="a@user.test", Reply_To="b@user.test"))
+    # our own contact form: our domain in From, the visitor in Reply-To
+    assert mailroom.reply_target_trusted(
+        _msg(sender="alerts@send.example.com", Reply_To="visitor@gmail.test"))
+    assert not mailroom.reply_target_trusted(
+        _msg(sender="x@attacker.test", Reply_To="victim@elsewhere.test"))
+    assert not mailroom.reply_target_trusted(
+        _msg(auth="mx.google.com; dmarc=fail"))
+
+
 async def test_a_forged_auth_header_does_not_count_as_verified():
     forged = _msg(auth="evil.test; dmarc=pass")
     assert not mailroom.sender_verified(forged)
