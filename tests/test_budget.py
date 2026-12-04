@@ -190,3 +190,36 @@ def test_only_upstream_caps_write_a_key_to_the_log(caplog):
         assert UPSTREAM.log_spent is True
         assert UPSTREAM.allow("stadia-nav", 0) is False
         assert "stadia-nav" in caplog.text
+
+
+def test_the_dollar_count_survives_a_restart(monkeypatch):
+    """The demo's daily spend is saved and read back, so a restart
+    doesn't hand out a fresh day's budget."""
+    import asyncio
+
+    saved = {}
+
+    class Store:
+        async def set_meta(self, key, data):
+            saved[key] = data
+
+        async def get_meta(self, key):
+            return saved.get(key)
+
+    monkeypatch.setattr(demo_app.watch, "get_store", lambda: Store())
+    monkeypatch.setattr(demo_app, "_is_production", lambda: True)
+    before = demo_app.DailyGuards()
+    monkeypatch.setattr(demo_app, "guards", before)
+
+    async def spend_then_restart():
+        before.add_usage(1_000_000, 0, (2.0, 0.0))
+        await asyncio.gather(*demo_app._spend_writes)
+        after = demo_app.DailyGuards()
+        monkeypatch.setattr(demo_app, "guards", after)
+        await demo_app.restore_spend()
+        return after
+
+    after = asyncio.run(spend_then_restart())
+    assert after.dollars == pytest.approx(2.0)
+    after.restore(after.day, 0.5)  # an older saved value never lowers it
+    assert after.dollars == pytest.approx(2.0)
