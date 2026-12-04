@@ -25,3 +25,22 @@ def test_access_lines_round_coordinates_to_about_a_kilometer(monkeypatch):
     assert "lat=37.12&lon=-121.99&heading=270" in text
     assert "at=28.61%2C-81.54" in text
     assert "123456" not in text and "54071" not in text
+
+
+def test_access_lines_never_carry_an_api_key():
+    out = io.StringIO()
+    config = uvicorn_log_config()
+    config["handlers"]["access"]["stream"] = out
+    logging.config.dictConfig(config)
+    try:
+        for path in (
+            "/mcp/cs_live_0123abcd_SECRETsecret-123",
+            "/mcp?key=cs_live_0123abcd_SECRETsecret_456",
+        ):
+            logging.getLogger("uvicorn.access").info(
+                '%s - "%s %s HTTP/%s" %d', "10.0.0.1:1", "POST", path, "1.1", 200)
+    finally:
+        logging.config.dictConfig({"version": 1, "disable_existing_loggers": False})
+    text = out.getvalue()
+    assert "SECRET" not in text
+    assert text.count("cs_live_[redacted]") == 2

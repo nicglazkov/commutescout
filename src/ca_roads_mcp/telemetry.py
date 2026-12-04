@@ -73,8 +73,19 @@ def redact_coords(value):
     return value
 
 
+# A personal connector link carries the API key in the path or in ?key=
+# (ca_roads_mcp/keyurl.py). The key is the whole credential, so it never
+# goes into a log line. Kept loose on purpose: anything after cs_live_.
+_KEY_IN_URL_RE = re.compile(r"cs_live_[A-Za-z0-9_-]+")
+
+
+def redact_keys(value: str) -> str:
+    """Replace any cs_live_ key in a string with cs_live_[redacted]."""
+    return _KEY_IN_URL_RE.sub("cs_live_[redacted]", value)
+
+
 class RedactCoordsFilter(logging.Filter):
-    """Round coordinates in uvicorn's access lines.
+    """Round coordinates in uvicorn's access lines, and drop API keys.
 
     The access log writes each request line with its query string, and
     /api/speedlimit, /api/suggest and /api/mapdata carry the user's
@@ -85,7 +96,7 @@ class RedactCoordsFilter(logging.Filter):
         # uvicorn.access args: (client, method, path, http_version, status)
         if isinstance(record.args, tuple) and len(record.args) >= 3:
             args = list(record.args)
-            args[2] = redact_coords(str(args[2]))
+            args[2] = redact_keys(redact_coords(str(args[2])))
             record.args = tuple(args)
         return True
 
