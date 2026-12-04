@@ -123,8 +123,9 @@ def get_client() -> anthropic.AsyncAnthropic:
 class DailyGuards:
     """Per-client daily question counts and the global daily dollar counter.
 
-    In-process: resets on instance restart, which only ever makes the caps
-    more generous. Good enough to keep the worst case at a few dollars.
+    The question counts are in-process. The dollar counter is also saved to
+    Firestore in production (watch_meta/demo_spend_<UTC date>) and read
+    back at startup, so a restart doesn't hand out a fresh day's budget.
     """
 
     def __init__(self) -> None:
@@ -158,6 +159,13 @@ class DailyGuards:
         self._roll()
         per_in, per_out = rates or (INPUT_PER_MTOK, OUTPUT_PER_MTOK)
         self.dollars += (input_tokens * per_in + output_tokens * per_out) / 1_000_000
+        _save_spend_soon(self.day, self.dollars)
+
+    def restore(self, day: str, dollars: float) -> None:
+        """Takes the saved spend for today, never lowering what is counted."""
+        self._roll()
+        if day == self.day:
+            self.dollars = max(self.dollars, float(dollars))
 
     def budget_spent(self) -> bool:
         """True once today's global dollar cap is reached. The map's
@@ -167,6 +175,37 @@ class DailyGuards:
 
 
 guards = DailyGuards()
+_spend_writes: set[asyncio.Task] = set()
+
+
+def _spend_key(day: str) -> str:
+    return f"demo_spend_{day}"
+
+
+async def _save_spend(day: str, dollars: float) -> None:
+    with contextlib.suppress(Exception):
+        await watch.get_store().set_meta(_spend_key(day), {"dollars": dollars})
+
+
+def _save_spend_soon(day: str, dollars: float) -> None:
+    """Writes the day's spend in the background (production only)."""
+    if not _is_production():
+        return
+    try:
+        task = asyncio.get_running_loop().create_task(_save_spend(day, dollars))
+    except RuntimeError:  # no event loop: nothing to schedule on
+        return
+    _spend_writes.add(task)
+    task.add_done_callback(_spend_writes.discard)
+
+
+async def restore_spend() -> None:
+    """Reads today's saved spend back after a restart (production only)."""
+    if not _is_production():
+        return
+    day = datetime.now(UTC).date().isoformat()
+    saved = await watch.get_store().get_meta(_spend_key(day)) or {}
+    guards.restore(day, saved.get("dollars") or 0.0)
 
 # Per-client daily caps on the endpoints that spend upstream quota
 # (Stadia geocoding, TomTom) and on the paid tile proxies. The soft
@@ -2881,6 +2920,8 @@ async def _lifespan(app_):
     staticmap_sig.warn_if_unset()
     warn_if_turnstile_unset()
     flare_sources.warn_if_dev_salt()
+    with contextlib.suppress(Exception):
+        await asyncio.wait_for(restore_spend(), 10)
     with contextlib.suppress(Exception):
         await asyncio.wait_for(roadsnap.load_persisted(),
                                SNAP_LOAD_STARTUP_SECONDS)
