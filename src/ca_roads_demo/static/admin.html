@@ -366,12 +366,17 @@ async function loadFlare() {
       const tr = document.createElement('tr');
       const state = src.enabled === false ? 'disabled'
         : st.ok === true ? 'ok' : st.ok === false ? 'failing' : 'waiting';
-      tr.innerHTML = '<td></td><td>' + (src.visibility || '') + '</td><td>' +
-        (src.trust || '') + '</td><td><span class="pill ' +
-        (state === 'ok' ? 'approved' : state === 'failing' ? 'revoked' : 'pending') +
-        '" title="' + (st.last_error || st.last_ok || '') + '">' + state +
-        '</span></td><td>' + (st.count || 0) + '</td><td></td>';
+      // Plugin servers control last_error and the other source fields, so
+      // every value goes in as text or a property, never as markup.
+      tr.innerHTML = '<td></td><td></td><td></td><td><span class="pill"></span></td><td></td><td></td>';
       tr.children[0].textContent = (src.name || src.id) + ' (' + src.id + ')';
+      tr.children[1].textContent = src.visibility || '';
+      tr.children[2].textContent = src.trust || '';
+      const pill = tr.children[3].firstChild;
+      pill.classList.add(state === 'ok' ? 'approved' : state === 'failing' ? 'revoked' : 'pending');
+      pill.title = String(st.last_error || st.last_ok || '');
+      pill.textContent = state;
+      tr.children[4].textContent = String(st.count || 0);
       const acts = tr.children[5];
       for (const action of [src.enabled === false ? 'enable' : 'disable', 'remove']) {
         const b = document.createElement('button');
