@@ -106,10 +106,41 @@ export async function initWatch(opts) {
     catch (e) { msg('signinmsg', e.message, 'err'); }
   });
 
+  // Turnstile bot check for the email link. The sitekey is public (the
+  // contact page ships the same one). The server rejects a request without
+  // a valid token, so a script can't use this form to mail strangers.
+  const TURNSTILE_SITEKEY = '0x4AAAAAAEOZmJkCus9gRJcl';
+  let checkId = null;
+  function renderCheck() {
+    if (checkId !== null || !window.turnstile) return;
+    checkId = window.turnstile.render('#signincheck', {
+      sitekey: TURNSTILE_SITEKEY,
+      action: 'signin',
+      appearance: 'interaction-only',
+      'expired-callback': () => window.turnstile.reset(checkId),
+      'timeout-callback': () => window.turnstile.reset(checkId),
+    });
+  }
+  window.__csSigninCheck = renderCheck;
+  if (window.turnstile) renderCheck();
+  else {
+    const ts = document.createElement('script');
+    ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
+      + '?onload=__csSigninCheck&render=explicit';
+    ts.async = true;
+    document.head.appendChild(ts);
+  }
+
   $('emailbtn').addEventListener('click', async () => {
     const email = $('email').value.trim();
     if (!email) { msg('signinmsg', 'Enter your email first.', 'err'); return; }
     if (!mayStart()) { msg('signinmsg', 'Tick "I agree" first.', 'err'); return; }
+    const token = (window.turnstile && checkId !== null)
+      ? window.turnstile.getResponse(checkId) : '';
+    if (!token) {
+      msg('signinmsg', 'Still checking you are not a bot. Try again in a few seconds.', 'err');
+      return;
+    }
     noteAgreed();
     try {
       // Our endpoint mints the link and sends a branded email through
@@ -118,8 +149,11 @@ export async function initWatch(opts) {
       const r = await fetch('/api/signin-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ email: email, website: '' }),
+        body: new URLSearchParams({ email: email, website: '',
+                                    'cf-turnstile-response': token }),
       });
+      // A token is good for one check only.
+      window.turnstile.reset(checkId);
       const txt = (await r.text()).trim();
       if (r.ok) {
         localStorage.setItem('watchEmail', email);
