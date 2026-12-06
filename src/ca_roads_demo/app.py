@@ -2404,7 +2404,7 @@ def warn_if_turnstile_unset() -> None:
     """Said once at startup, like staticmap_sig.warn_if_unset."""
     if _turnstile_misconfigured():
         log.error("TURNSTILE_SECRET_KEY is not set in production: "
-                  "/api/contact refuses submissions (503)")
+                  "/api/contact and /api/signin-link refuse requests (503)")
 
 
 async def _turnstile_verify(secret: str, token: str, ip: str,
@@ -2648,6 +2648,25 @@ async def api_signin_link(request: Request):
     if not ("@" in email and "." in email.rsplit("@", 1)[-1]):
         return PlainTextResponse("Enter a valid email address.",
                                  status_code=400)
+    # Bot check before any cap is touched: without it one script on a few
+    # IPs could mail strangers and fill the global cap, locking real users
+    # out of email sign-in. A failed check costs the caller nothing, so a
+    # shared address can't lose its allowance to someone else's bad tries.
+    if _turnstile_misconfigured():
+        log.error("signin-link: TURNSTILE_SECRET_KEY unset in production, "
+                  "request refused")
+        return PlainTextResponse("Email sign-in is not available right "
+                                 "now. Use Google sign-in.", status_code=503)
+    turnstile_secret = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()
+    if turnstile_secret:
+        token = (form.get("cf-turnstile-response") or "").strip()[:2048]
+        if not token or not await _turnstile_verify(
+                turnstile_secret, token, client_ip(request),
+                expected_action="signin"):
+            log.info("signin-link: bot check failed (%s)",
+                     "no token" if not token else "rejected")
+            return PlainTextResponse("Human verification failed. Reload the "
+                                     "page and try again.", status_code=403)
     # Only once new addresses have used their share is it worth a lookup.
     known = False
     if _signin_global_used() >= min(_SIGNIN_NEW_HOUR, _SIGNIN_GLOBAL_HOUR):
@@ -3255,6 +3274,7 @@ class SecurityHeaders:
         "form-action 'self'; "
         "frame-ancestors 'none'; "
         # challenges.cloudflare.com is the Turnstile widget on /contact
+        # and the /watch sign-in card
         # (script here, its iframe under frame-src below).
         "script-src 'self' 'unsafe-inline' https://www.gstatic.com "
         "https://apis.google.com https://static.cloudflareinsights.com "

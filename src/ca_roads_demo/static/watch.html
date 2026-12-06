@@ -113,6 +113,9 @@
             <div class="or">or get a link by email</div>
             <label class="flabel" for="email">Email</label>
             <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+            <!-- Cloudflare bot check for the email link; it only shows a box
+                 when Cloudflare wants an interaction. -->
+            <div id="signincheck"></div>
             <button type="button" class="ghost" id="emailbtn">Email me a sign-in link</button>
           </div>
           <button type="button" class="primary hidden" id="termsbtn">Continue</button>

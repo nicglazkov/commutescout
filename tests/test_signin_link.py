@@ -188,3 +188,65 @@ def test_generate_signin_link_never_raises(monkeypatch):
 
     monkeypatch.setattr("google.auth.default", boom)
     assert w.generate_signin_link("a@b.co") is None
+
+
+# --- Turnstile. Required when TURNSTILE_SECRET_KEY is set (production);
+# checked before any cap, so failed checks never use up anyone's share. ---
+
+def test_turnstile_missing_token_rejected_and_no_cap_used(client, monkeypatch):
+    monkeypatch.setenv("TURNSTILE_SECRET_KEY", "sk-test")
+    called = []
+
+    async def fake_verify(secret, token, ip, expected_action=None):
+        called.append(token)
+        return True
+    monkeypatch.setattr(demo_app, "_turnstile_verify", fake_verify)
+    r = client.post("/api/signin-link", data={"email": "a@b.co", "website": ""})
+    assert r.status_code == 403
+    assert not client.sent and not called
+    assert not demo_app._signin_global_hits
+    assert not demo_app._signin_ip_hits and not demo_app._signin_email_hits
+
+
+def test_turnstile_failed_token_rejected(client, monkeypatch):
+    monkeypatch.setenv("TURNSTILE_SECRET_KEY", "sk-test")
+
+    async def fake_verify(secret, token, ip, expected_action=None):
+        return False
+    monkeypatch.setattr(demo_app, "_turnstile_verify", fake_verify)
+    for _ in range(demo_app._SIGNIN_PER_IP_HOUR + 2):
+        r = client.post("/api/signin-link",
+                        data={"email": "a@b.co", "website": "",
+                              "cf-turnstile-response": "bad"})
+        assert r.status_code == 403
+    assert not client.sent and not demo_app._signin_global_hits
+
+
+def test_turnstile_pass_sends_with_signin_action(client, monkeypatch):
+    monkeypatch.setenv("TURNSTILE_SECRET_KEY", "sk-test")
+    seen = {}
+
+    async def fake_verify(secret, token, ip, expected_action=None):
+        seen.update(token=token, action=expected_action)
+        return True
+    monkeypatch.setattr(demo_app, "_turnstile_verify", fake_verify)
+    r = client.post("/api/signin-link",
+                    data={"email": "a@b.co", "website": "",
+                          "cf-turnstile-response": "good"})
+    assert r.status_code == 200 and client.sent
+    assert seen == {"token": "good", "action": "signin"}
+
+
+def test_production_without_secret_refuses(client, monkeypatch):
+    monkeypatch.delenv("TURNSTILE_SECRET_KEY", raising=False)
+    monkeypatch.setattr(demo_app, "_is_production", lambda: True)
+    r = client.post("/api/signin-link", data={"email": "a@b.co", "website": ""})
+    assert r.status_code == 503 and not client.sent
+
+
+def test_watch_page_renders_the_signin_check():
+    from pathlib import Path
+    static = Path(demo_app.__file__).parent / "static"
+    assert 'id="signincheck"' in (static / "watch.html").read_text()
+    js = (static / "watch-app.js").read_text()
+    assert "cf-turnstile-response" in js and "action: 'signin'" in js

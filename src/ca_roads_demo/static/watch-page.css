@@ -95,6 +95,7 @@
 .wp .watch .or::before, .wp .watch .or::after { background:var(--cs-line) }
 .wp #signinbtns #email { margin-bottom:10px }
 .wp #signinbtns #emailbtn { width:100% }
+.wp #signincheck:not(:empty) { margin-bottom:10px }
 
 /* Signed in with the agreement missing: the card alone, as a step. */
 #signin.consent .wp-intro, #signin.consent .wp-specs,
