@@ -49,7 +49,7 @@ export function QuickstartSteps({ docsHref }: { docsHref: string }) {
         <span className="dx-qs-n" aria-hidden="true">1</span>
         <div>
           <h3>Get a free key</h3>
-          <p>On the live map, choose Settings, sign in and create a key. It is shown once, so copy it.</p>
+          <p>Sign in from the map’s Watch panel, then create a key. Copy it now because it’s only shown once.</p>
           <div className="dx-qs-act">
             <a href="/map?settings=keys" className="dx-btn dx-btn-primary dx-qs-cta">
               Get a free key <ArrowRight aria-hidden="true" />

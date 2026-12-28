@@ -213,6 +213,8 @@ export async function initWatch(opts) {
         && me.prefs.units !== window.csUnits.get()) {
       window.csUnits.set(me.prefs.units, { fromServer: true });
     }
+    // Signed in and past the terms: the map page may have somewhere to go.
+    document.dispatchEvent(new CustomEvent('cs-account'));
     if (me.status === 'approved') {
       show('appzone');
       if (CFG.emailEnabled) $('emailchan').classList.remove('hidden');
@@ -221,7 +223,7 @@ export async function initWatch(opts) {
       setTimeout(() => map.invalidateSize(), 60);
     } else {
       $('gatetext').textContent = me.status === 'revoked'
-        ? 'Access for this account has been turned off. Enter a new access code to re-enable it.'
+        ? 'Watch area access was turned off. Enter a new code to turn it back on.'
         : 'Watch areas are in a limited trial. Enter an access code to unlock them.';
       show('gate');
     }

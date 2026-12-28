@@ -10,6 +10,13 @@ name: Evals
 # re-scoring.
 on:
   workflow_dispatch:
+    inputs:
+      models:
+        description: "Models to score, comma separated (blank: the production model)"
+        default: ""
+      limit:
+        description: "Questions per scenario (blank: all 91)"
+        default: ""
 
 jobs:
   evals:
@@ -31,13 +38,19 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_CA_ROADS_DEMO_PROD }}
           PYTHONPATH: .
           EVAL_SOURCE_REF: ${{ github.sha }}
-        run: python evals/run_evals.py --report EVALS.md
+          MODELS: ${{ inputs.models }}
+          LIMIT: ${{ inputs.limit }}
+        run: >-
+          python evals/run_evals.py --report EVALS.md
+          ${MODELS:+--models "$MODELS"} ${LIMIT:+--limit "$LIMIT"}
       - name: Upload raw results
         uses: actions/upload-artifact@v7
         with:
           name: eval-results
           path: evals/results/
       - name: Commit scorecard to main
+        # A partial run, a candidate model or a branch must not replace it.
+        if: github.ref == 'refs/heads/main' && inputs.models == '' && inputs.limit == ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

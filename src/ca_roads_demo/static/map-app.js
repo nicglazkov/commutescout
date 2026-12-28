@@ -5942,8 +5942,20 @@ function runAction(name) {
     openPalette();
   }
 }
+for (const id of ['settingskeys', 'gatekeys']) {
+  document.getElementById(id).addEventListener('click', () => runAction('keys'));
+}
+// Someone who signs in to get a key comes back to the keys, not to the
+// Watch tool's access-code card, which has nothing to do with them.
+// Leaving the sign-in form for another tool drops the plan.
+let keysAfterSignin = false;
 document.getElementById('keyssignin').addEventListener('click', () => {
   setTool('watch', { toggle: false, reveal: true });
+  keysAfterSignin = true;
+});
+document.addEventListener('cs-tool', () => { keysAfterSignin = false; });
+document.addEventListener('cs-account', () => {
+  if (keysAfterSignin) runAction('keys');
 });
 // Escape inside the panel closes it, unless something smaller is open
 // and takes the key first (a menu, a suggestion list, a popup, the
