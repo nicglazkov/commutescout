@@ -418,9 +418,8 @@
       <!-- signed in, not approved -->
       <section id="gate" class="hidden">
         <div class="card">
-          <p id="gatetext" class="gate-copy">Watch areas are in a limited
-            trial. Enter an access code to unlock them, or check back once
-            your account is approved.</p>
+          <p id="gatetext" class="gate-copy">Watch areas are in a limited trial.
+            Enter an access code to unlock them.</p>
           <input type="text" id="code" placeholder="Access code"
                  aria-label="Access code"
                  autocomplete="off" style="text-transform:uppercase">
@@ -429,6 +428,8 @@
           <div class="msg" id="gatemsg"></div>
           <p class="gate-ask">No code? <a href="/contact">Ask for access</a>
             and we'll reply to the email you signed in with.</p>
+          <p class="gate-ask">You don’t need a code to create an API key.
+            <button type="button" class="detbtn" id="gatekeys">Open API keys</button></p>
         </div>
       </section>
       <!-- approved -->
@@ -595,9 +596,9 @@
       <div class="setgroup">
         <h3 class="subhead">Account</h3>
         <div class="who" id="who"></div>
-        <p class="panenote" id="acctnote">Signed out. Sign in from the Watch tool to keep
-          settings on your account, manage watch areas, and get API keys.
-          <button type="button" class="detbtn" id="settingssignin">Open Watch</button></p>
+        <p class="panenote" id="acctnote">Sign in to save settings to your account,
+          manage watch areas, and create API keys.
+          <button type="button" class="detbtn" id="settingssignin">Sign in</button></p>
         <div class="card" id="acctcard" hidden>
           <h2>Delete account</h2>
           <p class="hint" style="margin-bottom:10px">Deleting your
@@ -608,6 +609,12 @@
             Delete my account</button>
           <div class="msg" id="acctmsg"></div>
         </div>
+      </div>
+      <!-- The keys have their own pane, under More; people look for them here. -->
+      <div class="setgroup">
+        <h3 class="subhead">API keys</h3>
+        <p class="panenote">Use CommuteScout data in your own app or AI assistant.
+          <button type="button" class="detbtn" id="settingskeys">Manage API keys</button></p>
       </div>
     </section>
     <section id="pane-keys" data-tool="keys" class="watch" aria-labelledby="keystitle">
@@ -746,6 +753,6 @@
 <script src="/static/map-assistant.js?v=__ASSET_V__"></script>
 <script src="/static/map-app.js?v=__ASSET_V__"></script>
 <script src="/static/topbar.js?v=__ASSET_V__"></script>
-<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2d77aff6dfe4462b09ca501c9151de4"}'></script>
+<script defer src="/static/analytics.js?v=__ASSET_V__"></script>
 </body>
 </html>

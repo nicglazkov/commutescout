@@ -30,6 +30,7 @@ from pathlib import Path
 import anthropic
 import yaml
 
+from ca_roads_demo.app import EFFORT, MAX_TOKENS_PER_TURN
 from ca_roads_demo.prompt import SYSTEM, TOOL_DEFS, TOOL_FUNCS
 from ca_roads_mcp import server as tool_server
 from evals.fixture_mode import fixture_road_data
@@ -40,13 +41,14 @@ RESULTS_DIR = Path(__file__).parent / "results"
 # Only the production model is scored on the regular cadence: Haiku
 # trend data was costing half of every run to answer a hypothetical
 # switch. Evaluate a candidate explicitly with --models when comparing.
-DEFAULT_MODELS = ["claude-sonnet-5-5"]
+DEFAULT_MODELS = ["claude-sonnet-5-6"]
 # The judge must not be an evaluated model (self-grading bias).
-# Sonnet 4.6 is a different model from the evaluated Sonnet 5, grades
+# Sonnet 4.6 is a different model from the evaluated Sonnet 5.6, grades
 # this rubric reliably, and costs a fraction of the Opus judge that
 # used to dominate each run's bill.
 JUDGE_MODEL = "claude-sonnet-4-6"
 MAX_TOOL_TURNS = 6
+USAGE: Counter = Counter()  # (model, "in"/"out") -> tokens, printed at the end
 CONCURRENCY = 4
 
 FAILURE_CATEGORIES = [
@@ -120,11 +122,14 @@ async def answer_question(
     for _ in range(MAX_TOOL_TURNS):
         response = await client.messages.create(
             model=model,
-            max_tokens=1024,
+            max_tokens=MAX_TOKENS_PER_TURN,
+            output_config={"effort": EFFORT},
             system=SYSTEM,
             tools=TOOL_DEFS,
             messages=messages,
         )
+        USAGE[model, "in"] += response.usage.input_tokens
+        USAGE[model, "out"] += response.usage.output_tokens
         text_parts.extend(b.text for b in response.content if b.type == "text")
         tool_uses = [b for b in response.content if b.type == "tool_use"]
         if not tool_uses:
@@ -166,6 +171,8 @@ async def judge(
             max_tokens=500,
             messages=[{"role": "user", "content": prompt}],
         )
+        USAGE[JUDGE_MODEL, "in"] += response.usage.input_tokens
+        USAGE[JUDGE_MODEL, "out"] += response.usage.output_tokens
         text = "".join(b.text for b in response.content if b.type == "text")
         match = re.search(r"\{.*\}", text, re.DOTALL)
         if match:
@@ -428,6 +435,7 @@ async def main() -> None:
         }) + "\n")
     for model in models:
         print(model, rate([r for r in all_results if r["model"] == model]))
+    print("tokens", {f"{m} {way}": n for (m, way), n in sorted(USAGE.items())})
 
 
 if __name__ == "__main__":

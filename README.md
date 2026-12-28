@@ -51,10 +51,9 @@ flagged as stale rather than hidden.
 
 ### Connect an AI assistant
 
-The hosted MCP server is public and needs a free API key. Create one at
-[commutescout.com/map](https://commutescout.com/map) (Settings, sign in,
-then API keys; 2,000 requests a day) and send it as
-`Authorization: Bearer cs_live_...`:
+The public hosted MCP server requires a free API key, which you can create at
+[commutescout.com/map?settings=keys](https://commutescout.com/map?settings=keys)
+for 2,000 requests a day. Send it as `Authorization: Bearer cs_live_...`:
 
 ```
 https://mcp.commutescout.com/mcp

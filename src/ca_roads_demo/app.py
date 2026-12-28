@@ -1,6 +1,6 @@
 """Demo backend: a small Starlette app that answers road questions.
 
-POST /api/ask runs Claude (claude-sonnet-5 by default, via DEMO_MODEL) in a
+POST /api/ask runs Claude (claude-sonnet-5-6 by default, via DEMO_MODEL) in a
 tool loop against the same six tool functions the MCP server exposes, and
 streams the answer as SSE. Hard cost
 guards: per-IP rate limit, per-IP daily question cap, and a global daily
@@ -88,13 +88,16 @@ try:
 except PackageNotFoundError:  # running from a bare checkout
     VERSION = "dev"
 
-MODEL = os.environ.get("DEMO_MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("DEMO_MODEL", "claude-sonnet-5-6")
 
 log = logging.getLogger(__name__)
 MAX_QUESTION_CHARS = 300
 MAX_PRIOR_ANSWER_CHARS = 8000
 MAX_TOOL_TURNS = 6
-MAX_TOKENS_PER_TURN = 1024
+# Thinking counts toward this limit, so it needs room beyond the answer.
+MAX_TOKENS_PER_TURN = 4096
+# Set explicitly: the default changes between models.
+EFFORT = os.environ.get("DEMO_EFFORT", "medium")
 
 # Cost guards. The dollar cap is computed from actual usage at list pricing
 # (standard rates, not intro discounts, so the cap errs on the early side).
@@ -107,6 +110,7 @@ PRICING_PER_MTOK = {
     "claude-sonnet-5": (3.00, 15.00),
     # Listed at $2/$10; counted at Sonnet 5 rates so the daily cap errs high.
     "claude-sonnet-5-5": (3.00, 15.00),
+    "claude-sonnet-5-6": (3.00, 15.00),
 }
 INPUT_PER_MTOK, OUTPUT_PER_MTOK = PRICING_PER_MTOK.get(MODEL, (3.00, 15.00))
 
@@ -399,6 +403,7 @@ async def answer_stream(
         async with client.messages.stream(
             model=MODEL,
             max_tokens=MAX_TOKENS_PER_TURN,
+            output_config={"effort": EFFORT},
             system=system,
             tools=TOOL_DEFS,
             messages=messages,
@@ -621,7 +626,9 @@ async def ask(request: Request):
 # renders without it and hides the line on any error.
 OVERVIEW_MODEL = os.environ.get("OVERVIEW_MODEL", MODEL)
 OVERVIEW_RATES = PRICING_PER_MTOK.get(OVERVIEW_MODEL, (3.00, 15.00))
-OVERVIEW_MAX_TOKENS = 120
+# The answer is one or two lines, but thinking counts too: at 120 most
+# replies ran out before the first word and came back empty.
+OVERVIEW_MAX_TOKENS = 1024
 OVERVIEW_MAX_RECORD_CHARS = 3000
 OVERVIEW_MAX_CHARS = 280
 _OVERVIEW_TTL = 900.0
@@ -725,6 +732,7 @@ async def api_overview(request: Request):
             get_client().messages.create(
                 model=OVERVIEW_MODEL,
                 max_tokens=OVERVIEW_MAX_TOKENS,
+                output_config={"effort": "low"},
                 system=OVERVIEW_SYSTEM,
                 messages=[{"role": "user", "content": prompt}],
             ),

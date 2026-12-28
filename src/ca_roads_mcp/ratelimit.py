@@ -253,10 +253,10 @@ def _json_error(status: int, code: str, message: str, hint: str | None = None,
 
 
 # Where to get a key, named in every key error so the fix is one click.
-KEY_PAGE = "https://commutescout.com/map"
-KEY_STEPS = (f"Get a free key ({apikeys.TIERS['free']['daily']:,} requests a day) "
-             f"at {KEY_PAGE}: open Settings, "
-             "sign in, then API keys. Send it as 'Authorization: Bearer cs_live_...' "
+KEY_PAGE = "https://commutescout.com/map?settings=keys"
+KEY_STEPS = ("Get a free key for "
+             f"{apikeys.TIERS['free']['daily']:,} requests a day at {KEY_PAGE}. "
+             "Send it as 'Authorization: Bearer cs_live_...' "
              "or 'X-API-Key: cs_live_...'.")
 
 # The data surfaces of the hosted service: the MCP transport and the
@@ -424,7 +424,7 @@ class ApiKeyMiddleware:
         if self.blocked.get(addr, 0.0) > now:
             await self._send_error(send, 429, "rate_limited",
                                    "Too many invalid API keys from this address.",
-                                   f"Check the key under Settings on {KEY_PAGE}.",
+                                   f"Check the key at {KEY_PAGE}.",
                                    ((b"retry-after", b"60"),))
             return
         try:
@@ -442,8 +442,7 @@ class ApiKeyMiddleware:
                 self.blocked[addr] = now + 60
             status, hdrs, raw = _auth_error(
                 scope, "invalid_key", "That API key is unknown or revoked.",
-                f"Check it, or create a new one at {KEY_PAGE}: open Settings, "
-                "sign in, then API keys.")
+                f"Create a new one at {KEY_PAGE}.")
             await send({"type": "http.response.start", "status": status, "headers": hdrs})
             await send({"type": "http.response.body", "body": raw})
             return

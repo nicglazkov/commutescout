@@ -56,7 +56,7 @@ async def test_bad_or_revoked_keys_are_401_never_keyless(stack):
     store, mw, c = stack
     r = c.get("/v1/tools/x", headers={"X-API-Key": "cs_live_deadbeef_nope"})
     assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_key"
-    assert "Settings" in r.json()["error"]["hint"]
+    assert "https://commutescout.com/map?settings=keys" in r.json()["error"]["hint"]
     full, view = await apikeys.create_key(store, "sam", "sam@example.com", "t")
     await store.put(view["id"], {"revoked": True})
     r = c.get("/v1/tools/x", headers={"X-API-Key": full})

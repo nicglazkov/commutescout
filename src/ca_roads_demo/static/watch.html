@@ -166,9 +166,8 @@
       <p class="eyebrow">Watch areas <span class="dot" aria-hidden="true"></span> Trial</p>
       <h1 id="gate-h">Unlock watch areas</h1>
       <div class="card">
-        <p id="gatetext" class="gate-copy">Watch areas are in a limited
-          trial. Enter an access code to unlock them, or check back once
-          your account is approved.</p>
+        <p id="gatetext" class="gate-copy">Watch areas are in a limited trial.
+            Enter an access code to unlock them.</p>
         <label class="flabel" for="code">Access code</label>
         <input type="text" id="code" placeholder="ABCD-1234" autocomplete="off"
                autocapitalize="characters" spellcheck="false">
@@ -176,6 +175,8 @@
         <div class="msg" id="gatemsg" role="status" aria-live="polite"></div>
         <p class="gate-ask">No code? <a href="/contact">Ask for access</a>
           and we'll reply to the email you signed in with.</p>
+        <p class="gate-ask">You don’t need a code to create an API key.
+          <a href="/map?settings=keys">Open API keys</a></p>
       </div>
     </div>
   </section>
@@ -377,7 +378,7 @@ document.addEventListener('cs-theme', () => {
 document.querySelector('.sf-year').textContent = '© ' + new Date().getFullYear() + ' CommuteScout';
 initWatch({ map });
 </script>
-<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2d77aff6dfe4462b09ca501c9151de4"}'></script>
+<script defer src="/static/analytics.js?v=__ASSET_V__"></script>
 <script src="/static/topbar.js?v=__ASSET_V__"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ from __future__ import annotations
 ENDPOINT = "https://mcp.commutescout.com/mcp"
 SITE = "https://commutescout.com"
 KEY_HEADER = "Authorization: Bearer cs_live_..."
-KEY_PAGE = f"{SITE}/map"
+KEY_PAGE = f"{SITE}/map?settings=keys"
 # The placeholder every step uses for the user's key. The site swaps in
 # the real key in the browser (on /mcp once pasted, and on the map right
 # after a key is created), so the steps people copy are ready to paste.
@@ -213,7 +213,7 @@ assistant should call `best_time_to_go`.
 ## API keys (required)
 
 The hosted MCP server and the REST API need a key. The user gets one free
-at {KEY_PAGE}: Settings, sign in, then API keys. It is shown once.
+at {KEY_PAGE}: sign in, then create a key. It is shown once.
 Send it on every request as `{KEY_HEADER}` or `X-API-Key: cs_live_...`.
 Free keys get 2,000 requests a day (Pro: 10,000), counted once per account
 across all of its keys. The key also lets "home", "work" and the names of
@@ -289,7 +289,7 @@ def server_card(version: str) -> dict:
                 "schemes": ["bearer"],
                 "header": "Authorization",
                 "description": "CommuteScout API key (cs_live_...), required. "
-                               f"Free at {KEY_PAGE} (Settings, then API keys); "
+                               f"Free at {KEY_PAGE}; "
                                "also enables saved places.",
             },
         }],

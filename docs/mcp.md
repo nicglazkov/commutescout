@@ -15,8 +15,8 @@ https://mcp.commutescout.com/mcp
 ```
 
 Every request needs a CommuteScout API key. Keys are free: open
-[the map](https://commutescout.com/map), choose Settings, sign in, and
-create one under API keys (2,000 requests a day). Send it as
+[API keys on the map](https://commutescout.com/map?settings=keys), sign in, and
+create one (2,000 requests a day). Send it as
 `Authorization: Bearer cs_live_...` or `X-API-Key: cs_live_...`. Without
 one, the server answers HTTP 401 with a JSON-RPC error (code `-32001`,
 `data.code` `missing_key`) that says where to get a key. It is the same
@@ -102,8 +102,8 @@ discovery files (`/llms.txt`, `/.well-known/mcp.json`) need no key.
 
 Tool calls on `/v1/tools/*` and every request to `/mcp` need a key,
 which needs a signed-in account: open
-[the live map](https://commutescout.com/map), choose Settings in the
-rail, sign in, and create a key under API keys. Send it as `Authorization: Bearer cs_live_...` or
+[API keys on the live map](https://commutescout.com/map?settings=keys),
+sign in, and create a key. Send it as `Authorization: Bearer cs_live_...` or
 `X-API-Key`. Free keys get 2,000 requests a day and 30 in a burst; Pro
 keys get 10,000 a day and 60 in a burst; ask through the contact page
 for more. Every keyed response carries `RateLimit-Limit` and
@@ -112,7 +112,7 @@ missing key answers 401 with code `missing_key`:
 
 ```json
 {"error": {"code": "missing_key", "message": "An API key is required.",
-  "hint": "Get a free key (2,000 requests a day) at https://commutescout.com/map: open Settings, sign in, then API keys. Send it as 'Authorization: Bearer cs_live_...' or 'X-API-Key: cs_live_...'."}}
+  "hint": "Get a free key for 2,000 requests a day at https://commutescout.com/map?settings=keys. Send it as 'Authorization: Bearer cs_live_...' or 'X-API-Key: cs_live_...'."}}
 ```
 
 A revoked or unknown key answers 401 with code `invalid_key`. On `/mcp`
