@@ -405,6 +405,9 @@
           <input type="email" id="email" placeholder="you@example.com"
                  aria-label="Email address" autocomplete="email">
           <div style="height:8px"></div>
+          <!-- Cloudflare bot check for the email link, same as /watch.
+               Without this element the link can never be sent. -->
+          <div id="signincheck" style="margin-bottom:8px"></div>
           <button class="ghost" id="emailbtn" style="width:100%">
             Email me a sign-in link</button>
           </div>

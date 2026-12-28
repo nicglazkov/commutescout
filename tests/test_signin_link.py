@@ -244,9 +244,11 @@ def test_production_without_secret_refuses(client, monkeypatch):
     assert r.status_code == 503 and not client.sent
 
 
-def test_watch_page_renders_the_signin_check():
+def test_both_signin_pages_render_the_check():
     from pathlib import Path
     static = Path(demo_app.__file__).parent / "static"
-    assert 'id="signincheck"' in (static / "watch.html").read_text()
+    # /map loads the same sign-in module as /watch, so both need the box.
+    for page in ("watch.html", "map.html"):
+        assert (static / page).read_text().count('id="signincheck"') == 1, page
     js = (static / "watch-app.js").read_text()
     assert "cf-turnstile-response" in js and "action: 'signin'" in js
