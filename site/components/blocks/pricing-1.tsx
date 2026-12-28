@@ -16,13 +16,13 @@ const PRO_EMAIL = "hello@commutescout.com";
 
 const freeItems = [
   `The live map: ${AGENCY_FEED_COUNT} official sources across ${STATE_COUNT} states`,
-  "Route planner with GPX, KML and print export",
-  "Ask about your drive, with a daily cap",
-  "3 watch areas (accounts need approval for now): circles up to 25 miles, polygons up to 2,000 square miles, or routes up to 250 miles with a 2 mile buffer",
+  "Print routes or export them as GPX or KML",
+  "Ask about your drive up to a daily limit",
+  "3 watch areas. For now, accounts need approval. Circles up to 25 miles, polygons up to 2,000 square miles or routes up to 250 miles with a 2-mile buffer",
   "CommuteScout Drive for iPhone and Android, free while in beta",
 ];
 const proItems = [
-  "More watch areas, and larger ones",
+  "More and larger watch areas",
   "Event history and playback for any watch area",
   "Route briefings you can save and export",
   "A higher daily API limit",
@@ -69,7 +69,7 @@ export default function Pricing() {
               <span className="text-[0.9375rem] text-cs-ink-3">no card, no trial</span>
             </p>
             <p className="mt-3 text-[0.9375rem] text-cs-ink-2">
-              What you need to check the road before you go.
+              Check road conditions and plan a drive.
             </p>
             <Link
               href="/map"
@@ -98,7 +98,7 @@ export default function Pricing() {
               Coming soon
             </p>
             <p className="mt-3 text-[0.9375rem] text-cs-ink-2">
-              More room to watch, and a record of what happened. Questions? Write to us.
+              Watch larger areas and look up past events. Write to us with questions.
             </p>
             <a
               href={`mailto:${PRO_EMAIL}?subject=CommuteScout%20Pro`}
@@ -119,7 +119,7 @@ export default function Pricing() {
               <div className="rounded-[var(--cs-radius-md)] border border-cs-line bg-cs-surface p-5">
                 <h3 className="text-[0.9375rem] font-semibold text-cs-ink">Get one email when Pro opens</h3>
                 <p className="mt-1 text-sm text-cs-ink-3">
-                  One message, the day it opens. No marketing email.
+                  We&rsquo;ll email you once, the day Pro opens. No marketing email.
                 </p>
                 <form method="post" action="/api/waitlist" className="mt-4 flex flex-wrap gap-2">
                   <label htmlFor="waitlist-email" className="sr-only">
@@ -146,7 +146,7 @@ export default function Pricing() {
                 </form>
                 <FormNotice
                   messages={{
-                    joined: { ok: true, text: "You're on the list. One email, the day Pro opens." },
+                    joined: { ok: true, text: "You're on the list. We’ll email you once, the day Pro opens." },
                     invalid: { ok: false, text: "Enter a valid email address." },
                     unavailable: { ok: false, text: "Signups are unavailable right now. Try again later." },
                   }}
@@ -168,11 +168,10 @@ export default function Pricing() {
               API and MCP server
             </h2>
             <p className="mt-4 max-w-[30rem] text-[0.9375rem] leading-relaxed text-cs-ink-2">
-              Both take a free API key. The daily limit belongs to your account and is shared by
-              all of its keys.
+              A free API key works for both. All keys on your account share the daily limit.
             </p>
             <Link href="/developers" prefetch={false} className="cs-link mt-5 inline-flex min-h-6 items-center gap-1 text-[0.9375rem]">
-              Keys and every limit in the developer docs
+              API keys and limits
               <ArrowRight aria-hidden className="size-3.5" />
             </Link>
           </div>

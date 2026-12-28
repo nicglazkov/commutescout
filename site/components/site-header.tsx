@@ -50,7 +50,7 @@ const developers: DevItem[] = [
   {
     href: "/marketplace",
     label: "Marketplace",
-    note: "Plugins that add alerts to the map and the apps",
+    note: "Alert plugins for the map and apps",
     icon: Puzzle,
   },
 ];

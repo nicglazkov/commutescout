@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a111b" media="(prefers-color-scheme: dark)">
 <title>Watch areas - CommuteScout</title>
-<meta name="description" content="Draw an area once and get an alert when an incident, closure, chain control, wildfire or weather warning shows up inside it.">
+<meta name="description" content="Draw an area on the map to get alerts for new incidents, closures, chain controls, wildfires and weather warnings there.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
@@ -48,7 +48,7 @@
        <ul>
         <li><span class="devico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><span><a href="/developers">Developers</a><span class="devnote">REST API reference, keys and daily limits</span></span></li>
         <li><span class="devico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span><a href="/mcp">MCP Server</a><span class="devnote">Connect Claude, Cursor or any MCP client</span></span></li>
-        <li><span class="devico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></span><span><a href="/marketplace">Marketplace</a><span class="devnote">Plugins that add alerts to the map and the apps</span></span></li>
+        <li><span class="devico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></span><span><a href="/marketplace">Marketplace</a><span class="devnote">Alert plugins for the map and apps</span></span></li>
        </ul>
       </div>
     </li>
@@ -82,17 +82,16 @@
       <div class="wp-intro">
         <p class="eyebrow">Watch areas <span class="dot" aria-hidden="true"></span> Trial</p>
         <h1>Alerts for the roads you drive</h1>
-        <p class="lead">Draw an area once, anywhere CommuteScout covers: around
-          home, along your commute or over a mountain pass. CommuteScout checks
-          it about every 5 minutes and tells you when an incident, closure,
-          chain control, wildfire or weather warning shows up inside it.</p>
+        <p class="lead">Draw a watch area anywhere CommuteScout covers. It can follow your commute or cover a mountain
+          pass or the streets near home. We check it about every 5 minutes and alert you to new incidents, closures, chain
+          controls, wildfires or weather warnings.</p>
         <ol class="wp-steps">
           <li><span class="num" aria-hidden="true">01</span><div><b>Draw it</b>
             <span>A circle, a shape of your own, or a route with stops along the way.</span></div></li>
-          <li><span class="num" aria-hidden="true">02</span><div><b>Pick what matters</b>
-            <span>Any mix of the five kinds, or only the report types you care about, such as crashes or full closures.</span></div></li>
+          <li><span class="num" aria-hidden="true">02</span><div><b>Choose alerts</b>
+            <span>Choose any of the five alert categories or narrow them down to reports like crashes or full closures.</span></div></li>
           <li><span class="num" aria-hidden="true">03</span><div><b>Get the alert</b>
-            <span>By push notification, email or both, at the next check after something changes.</span></div></li>
+            <span>You’ll get a push notification, an email or both at the next check after a change.</span></div></li>
         </ol>
       </div>
 
@@ -131,7 +130,7 @@
     <section class="wp-specs" aria-labelledby="specs-h">
       <div class="wp-specs-head">
         <h2 id="specs-h">What you can watch</h2>
-        <p>Three shapes, any of the five kinds of alert, sent the way you choose.</p>
+        <p>Choose a shape and any of the five kinds of alert, then decide how to get them.</p>
       </div>
       <ul class="wp-shapes">
         <li>
@@ -147,7 +146,7 @@
         <li>
           <svg viewBox="0 0 120 72" aria-hidden="true"><path class="g" d="M0 36h120M44 0v72"/><path class="buf" d="M10 58C34 58 38 22 62 22S92 46 112 14"/><path class="r" d="M10 58C34 58 38 22 62 22S92 46 112 14"/><circle class="p" cx="10" cy="58" r="3.5"/><circle class="p" cx="112" cy="14" r="3.5"/></svg>
           <h3>Route</h3>
-          <p>Your drive with up to 8 stops, start and end included, up to 250&nbsp;mi long, watched up to 2&nbsp;mi either side.</p>
+          <p>Watch a route up to 250&nbsp;mi long with up to 8 stops, start and end included. Cover up to 2&nbsp;mi either side.</p>
         </li>
       </ul>
       <ul class="wp-kinds" aria-label="Kinds of alert">
@@ -282,8 +281,7 @@
 
         <section class="wp-sec" aria-labelledby="dev-h">
           <h2 id="dev-h">Notifications on this device</h2>
-          <p class="hint">Push alerts arrive on each browser or phone you turn
-            them on for.</p>
+          <p class="hint">You’ll get push alerts on each browser or phone where you turn them on.</p>
           <div class="devrow">
             <button type="button" class="ghost" id="notifbtn">Turn on notifications</button>
             <button type="button" class="ghost" id="testbtn">Send a test alert</button>
@@ -340,8 +338,8 @@
     </div>
   </div>
   <div class="sf-legal">
-    <p>Data from state transportation agencies, highway patrols, the National Weather
-      Service and national wildfire agencies, listed on the
+    <p>The map uses data from state transportation agencies, highway patrols, the National Weather Service
+      and national wildfire agencies. See the
       <a href="/data-sources">data sources page</a>. Not affiliated with any government
       agency. Check your state's 511 before you drive.</p>
     <p class="sf-year">&copy; CommuteScout</p>

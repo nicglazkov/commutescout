@@ -138,17 +138,17 @@ export function TurnstileWidget({ sitekey }: { sitekey: string }) {
         } else if (resp.status === 403) {
           next = {
             kind: "error",
-            text: "The bot check did not pass. Please try again.",
+            text: "The bot check failed. Please try again.",
           };
         } else if (resp.status === 400) {
           next = {
             kind: "error",
-            text: "Name, a valid email, and a message are required.",
+            text: "Enter your name, a valid email address and a message.",
           };
         } else {
           next = {
             kind: "error",
-            text: "Sending failed. Please try again in a minute.",
+            text: "We couldn’t send your message. Try again in a minute.",
           };
         }
       } catch {
@@ -195,8 +195,8 @@ export function TurnstileWidget({ sitekey }: { sitekey: string }) {
         >
           <span className="font-medium">Message sent.</span>{" "}
           {status.email
-            ? `We will reply to ${status.email}.`
-            : "We will get back to you soon."}
+            ? `We’ll reply to ${status.email}.`
+            : "We’ll get back to you soon."}
         </div>
       )}
       {status.kind === "error" && (

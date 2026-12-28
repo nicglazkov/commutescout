@@ -45,14 +45,14 @@ export const TIER_META: Record<Tier, { Icon: LucideIcon; badge: string; short: s
     badge: "Public, not reviewed",
     short: "Not reviewed",
     shelf: "Public, not reviewed",
-    why: "Passed the conformance check. Run by their operators.",
+    why: "These plugins passed the conformance check. Their operators run them.",
   },
   private: {
     Icon: Lock,
     badge: "Private",
     short: "Private",
     shelf: "Private, shared with you",
-    why: "Unlisted: shared with you by link, not on the catalog.",
+    why: "Unlisted plugins are shared by link and don’t appear in the catalog.",
   },
 };
 

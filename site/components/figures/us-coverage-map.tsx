@@ -27,7 +27,7 @@ const TIERS = [
   { tier: 3, label: "Three or four kinds", short: "3 or 4" },
   { tier: 2, label: "Two kinds", short: "2" },
   { tier: 1, label: "One kind", short: "1" },
-  { tier: 0, label: "Weather and wildfires only", short: "Basics" },
+  { tier: 0, label: "Nationwide layers only", short: "Basics" },
 ] as const;
 // small eastern states get a labelled key square beside the map so they stay pointable
 const SMALL: [string, string][] = [
@@ -142,13 +142,13 @@ export default function UsCoverageMap({ n = 2 }: { n?: number | string }) {
   return (
     <FigureFrame
       n={n}
-      title="How much live detail each state shares"
+      title="Live road data by state"
       className="csf-map"
       hint={<PointerHint fine="Hover or focus the map and use the arrow keys" coarse="Tap a state to see what it shares" />}
       readout={
         a
-          ? `${a.name}: ${a.tier ? `${a.count} of 5 kinds` : "weather and wildfires only"}`
-          : `${STATE_COVERAGE.length} states · ${counts[0]} share all five`
+          ? `${a.name}: ${a.tier ? `${a.count} of 5 kinds` : "weather alerts, wildfires and traffic speeds only"}`
+          : `${STATE_COVERAGE.length} states, ${counts[0]} share all five`
       }
       legend={
         <details className="csf-details">
@@ -191,13 +191,13 @@ export default function UsCoverageMap({ n = 2 }: { n?: number | string }) {
       }
       caption={
         <>
-          Stronger blue means more of five kinds of live detail: crashes, closures, cameras, road signs and road weather.
+          Darker blue means a state reports more of the five types of data shown here. They cover crashes, closures, cameras, road signs and road weather.
           Every state also gets weather alerts, wildfires and traffic speeds. As of {STATE_COVERAGE_UPDATED.split(" ")[0]}.
         </>
       }
     >
       <div className="csf-map-legend" aria-hidden="true">
-        <span className="csf-map-legend-title">Kinds of live detail a state shares, out of 5 (number of states below)</span>
+        <span className="csf-map-legend-title">Data types per state, out of 5 (state counts below)</span>
         <span className="csf-ramp">
           {[...TIERS].reverse().map((t, i) => (
             <span key={t.tier} className="csf-ramp-step">
@@ -216,7 +216,7 @@ export default function UsCoverageMap({ n = 2 }: { n?: number | string }) {
           tabIndex={0}
           aria-label={`Map of the United States shaded by coverage depth. Number of states by depth: ${TIERS.slice(0, 4)
             .map((t, i) => `${t.label}: ${counts[i]}`)
-            .join("; ")}; the remaining states have weather and wildfires only. Use the arrow keys to step through covered states; the table below lists every state.`}
+            .join("; ")}; the remaining states have weather alerts, wildfires and traffic speeds only. Use the arrow keys to step through covered states; the table below lists every state.`}
           aria-describedby="csf-map-live"
           onPointerMove={onMove}
           onPointerDown={onTap}
@@ -259,7 +259,7 @@ export default function UsCoverageMap({ n = 2 }: { n?: number | string }) {
             </div>
             <div className="csf-tip-note">
               {TIERS.find((t) => t.tier === a.tier)?.label}
-              {a.note ? ` · ${a.note} only` : ""}
+              {a.note ? `, ${a.note} only` : ""}
             </div>
             {a.row ? (
               <ul className="csf-tip-list">
@@ -283,7 +283,7 @@ export default function UsCoverageMap({ n = 2 }: { n?: number | string }) {
           {a
             ? a.row
               ? `${a.name}: ${LAYERS.map((l) => `${l.label} ${cellText(a.row![l.key]).toLowerCase()}`).join(", ")}.`
-              : `${a.name}: weather and wildfires only.`
+              : `${a.name}: weather alerts, wildfires and traffic speeds only.`
             : ""}
         </p>
       </div>

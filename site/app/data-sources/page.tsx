@@ -104,9 +104,9 @@ function LayerLedger() {
 }
 
 const TOC: TocItem[] = [
-  { id: "how", label: "How it fits together" },
+  { id: "how", label: "How the map works" },
   { id: "coverage", label: "Coverage by state" },
-  { id: "freshness", label: "How fresh it is" },
+  { id: "freshness", label: "Update times" },
   { id: "feeds", label: "California feeds" },
   { id: "closures", label: "Closure types" },
 ];
@@ -148,11 +148,11 @@ export default function DataSourcesPage() {
       aside={<LayerLedger />}
       toc={TOC}
     >
-      <Section id="how" title="How it fits together">
+      <Section id="how" title="How the map works">
         <div className="dx-prose dx-lead">
           <p>
             Each agency publishes one kind of information, such as crashes, closures or chain controls.
-            CommuteScout checks each one on its own schedule, keeps a copy, and combines them into one map.
+            CommuteScout checks each feed on its own schedule and saves a copy for the map.
           </p>
         </div>
         <DocFigure name="pipeline-flow" />
@@ -161,8 +161,8 @@ export default function DataSourcesPage() {
       <Section id="coverage" title="Coverage by state">
         <div className="dx-prose dx-lead">
           <p>
-            A check means the state publishes that information and it is live on the map. A dash means the
-            state does not publish it publicly. Updated {STATE_COVERAGE_UPDATED.split(" ")[0]}.
+            A check means you can see the state&rsquo;s data live on the map. A dash means the state
+            doesn&rsquo;t make that data public. Updated {STATE_COVERAGE_UPDATED.split(" ")[0]}.
           </p>
         </div>
         <StateCoverageTable rows={STATE_COVERAGE} />
@@ -177,7 +177,7 @@ export default function DataSourcesPage() {
         </ul>
       </Section>
 
-      <Section id="freshness" title="How fresh it is">
+      <Section id="freshness" title="Update times">
         <div className="dx-prose dx-lead">
           <p>
             Every answer shows when each source last updated, as <C>data_as_of</C>. If a source falls behind,
@@ -188,7 +188,7 @@ export default function DataSourcesPage() {
 
       <Section id="feeds" title="California feeds">
         <div className="dx-prose dx-lead">
-          <p>California publishes the most, so it has the most layers. Refresh is how often CommuteScout reads each one.</p>
+          <p>California publishes the most data and has the most layers. The Refresh column shows how often CommuteScout checks each feed.</p>
         </div>
         <div className="dx-tbox">
           <table className="dx-table dx-table--stack">
@@ -216,7 +216,7 @@ export default function DataSourcesPage() {
       <Section id="closures" title="Closure types">
         <div className="dx-prose dx-lead">
           <p>
-            Not every closure stops traffic. A closed on-ramp is not a closed highway, so each closure carries
+            A closure can affect just an on-ramp or the whole highway. Each record has
             a <C>closure_class</C> that says what it means for drivers.
           </p>
         </div>

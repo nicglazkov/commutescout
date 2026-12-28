@@ -24,7 +24,7 @@ function DepthScale() {
             <span key={d} className="h-2.5 w-4" style={{ background: depthFill(d) }} />
           ))}
         </span>
-        1 to 5 kinds of report from the state
+        1 to 5 types of state reports
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span aria-hidden className="h-2.5 w-4 rounded-sm ring-1 ring-cs-line-strong" style={{ background: depthFill(-1) }} />
@@ -102,7 +102,7 @@ export function StateReadout({ map, states }: { map: ReactNode; states: St[] }) 
                   {st}&rsquo;s own agencies{PARTIAL.has(st) ? ", in one metro area" : ""}
                 </>
               ) : (
-                <>No feeds of its own yet. {st} has the nationwide layers.</>
+                <>{st} has only the nationwide layers so far.</>
               )}
             </p>
             <ul className="mt-3 divide-y divide-cs-line border-y border-cs-line text-[0.8125rem]">

@@ -7,14 +7,14 @@ import Pricing from "@/components/blocks/pricing-1";
 export const metadata: Metadata = {
   title: "Pricing - CommuteScout",
   description:
-    "See what's included in CommuteScout's free plan and join the waitlist for Pro: bigger watch areas, event history, and route briefings.",
+    "See what’s free in CommuteScout and join the Pro waitlist for larger watch areas, event history and route briefings.",
   alternates: {
     canonical: "https://commutescout.com/pricing",
   },
   openGraph: {
     title: "Pricing - CommuteScout",
     description:
-      "See what's included in CommuteScout's free plan and join the waitlist for Pro: bigger watch areas, event history, and route briefings.",
+      "See what’s free in CommuteScout and join the Pro waitlist for larger watch areas, event history and route briefings.",
     url: "https://commutescout.com/pricing",
     images: ["/static/shots/og.png"],
   },

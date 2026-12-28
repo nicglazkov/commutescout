@@ -150,8 +150,8 @@ export default function MapLayers({ n = 1 }: { n?: number | string }) {
       }
       caption={
         <>
-          Each agency publishes one kind of information. CommuteScout treats each as a layer and lines them up on the same
-          base map, so a crash, a chain control and a storm warning land on the same road. A sample map.
+          Each agency publishes one kind of information. CommuteScout puts each kind on its own layer. In
+          this example, a crash, a chain control and a storm warning line up on the same road.
         </>
       }
     >

@@ -19,14 +19,14 @@ import "./plugins.css";
 export const metadata: Metadata = {
   title: "Plugins - CommuteScout",
   description:
-    "Flare is CommuteScout's open protocol for road alert sources: run a private, unlisted or public plugin that shows on the map and in the apps, with reports and confirmations.",
+    "Use Flare, CommuteScout’s open protocol, to add road alerts, reports and confirmations to the map and apps. Plugins can be private, unlisted or public.",
   alternates: {
     canonical: "https://commutescout.com/plugins",
   },
   openGraph: {
     title: "Plugins - CommuteScout",
     description:
-      "Flare is CommuteScout's open protocol for road alert sources: run a private, unlisted or public plugin that shows on the map and in the apps, with reports and confirmations.",
+      "Use Flare, CommuteScout’s open protocol, to add road alerts, reports and confirmations to the map and apps. Plugins can be private, unlisted or public.",
     url: "https://commutescout.com/plugins",
     images: ["/static/shots/og.png"],
   },
@@ -73,25 +73,25 @@ const TIERS = [
     id: "approved",
     icon: ShieldCheck,
     name: "Approved",
-    meta: "public · official or verified",
-    body: "Reviewed by CommuteScout: the operator is known and the feed passed review. Drawn by default and badged as approved.",
-    rows: ["Reviewed by CommuteScout", "Found in the marketplace", "No notice to tick", "Read through CommuteScout"],
+    meta: "public, official or verified",
+    body: "CommuteScout knows who runs the plugin and has reviewed and approved the feed. It appears on the map by default with an approved badge.",
+    rows: ["Reviewed by CommuteScout", "Found in the marketplace", "No box to check", "Read through CommuteScout"],
   },
   {
     id: "unreviewed",
     icon: ShieldAlert,
     name: "Public, not reviewed",
-    meta: "public or unlisted · community",
-    body: "Anyone whose plugin passes the conformance check can be listed. It shows on the map, labelled as not reviewed, and alerts only after you tick the notice at install. Unlisted plugins are this level too, shared by link instead of listed.",
-    rows: ["Passed the conformance check", "In the marketplace, or shared by link", "Notice ticked at install", "Read through CommuteScout"],
+    meta: "public or unlisted, community",
+    body: "Any plugin that passes the conformance check can be listed. The map labels it as not reviewed. To get alerts, check the box when you install it. Unlisted plugins have the same trust level and are shared by link.",
+    rows: ["Passed the conformance check", "In the marketplace, or shared by link", "Check the box at install", "Read through CommuteScout"],
   },
   {
     id: "private",
     icon: Lock,
     name: "Private",
     meta: "added by URL on one device",
-    body: "Something you run for your own devices, called straight from the app, with your own bearer token if you want one. It needs the same notice ticked at install, and may show anything, including personal data.",
-    rows: ["Not reviewed", "Added by its URL in the app", "Notice ticked at install", "Called straight from your app"],
+    body: "You run the plugin for your own devices. The app connects directly and can use your bearer token. Check the same box when you install it. A private plugin can show anything, including personal data.",
+    rows: ["Not reviewed", "Added by its URL in the app", "Check the box at install", "Called straight from your app"],
   },
 ] as const;
 
@@ -109,9 +109,9 @@ const KIND_TONE: Record<string, string> = {
 
 const CAPABILITIES: [string, string, boolean][] = [
   ["alerts", "Serve alerts near a point.", true],
-  ["report", "Accept a new report from a user: police, crash, hazard, and the rest.", false],
+  ["report", "Accept a user report, such as a crash, hazard or police sighting.", false],
   ["confirm", "Accept a \"still there\" or \"not there\" vote on an alert.", false],
-  ["notify", "Mark alerts the apps may announce, not just draw. Announced in the apps only.", false],
+  ["notify", "Mark alerts the apps can read aloud. Only the apps make announcements.", false],
   ["snapshot", "Serve the whole list in one response, for data that is the same for everyone.", false],
 ];
 
@@ -249,9 +249,9 @@ const CALLER_RULES = [
 const PLUGIN_RULES = [
   "Serve over HTTPS with a valid certificate. Answer the handshake without authentication.",
   "Keep id stable for the life of an alert. Reusing an id means an update.",
-  "Set ttl_s honestly. Stale alerts are the fastest way to lose trust.",
+  "Set ttl_s to match how long the alert will be useful.",
   "Do not log the callers' addresses beyond what abuse control needs.",
-  "Say who you are: attribution and contact in the handshake.",
+  "Include attribution and contact details in the handshake.",
 ];
 
 const START = `git clone https://github.com/nicglazkov/commutescout
@@ -298,8 +298,8 @@ export default function PluginsPage() {
       title="Plugins"
       dek={
         <>
-          Plugins add community alerts to the map and the apps, from sources beyond the official feeds. Browse
-          and install them in a minute, or build your own on Flare, the open protocol behind them.
+          Plugins add community alerts alongside official reports on the map and in the apps. You can
+          browse and install a plugin in a minute or build your own with Flare, an open protocol.
         </>
       }
       actions={
@@ -338,9 +338,9 @@ export default function PluginsPage() {
       <Section id="ways" title="Three trust levels">
         <div className="dx-prose dx-lead">
           <p>
-            Every plugin is shown as one of three levels, so you can always see who is behind an alert. The
-            level comes from the plugin&apos;s manifest and travels on every marker as <C>tier</C>. Official
-            agency data is not a plugin and always outranks all three.
+            Each plugin has one of three trust levels. You can see the source of each alert on the map.
+            Every marker includes the level from the plugin&apos;s manifest as <C>tier</C>. Official
+            agency data comes separately and always takes priority.
           </p>
         </div>
         <div className="pg-tiers">
@@ -369,9 +369,9 @@ export default function PluginsPage() {
       <Section id="catalog" title="Public catalog">
         <div className="dx-prose dx-lead">
           <p>
-            The public plugins the map and the apps read right now. CommuteScout&apos;s own community reports
-            (the Report button on the map and in the apps) are a source like any other, marked as community
-            rather than official. To install one, open it in the{" "}
+            These are the public plugins the map and apps use now. Reports you send with the Report
+            button on the map or in the apps appear as community reports, separate from official data. To
+            install a plugin, open it in the{" "}
             <Link href="/marketplace" prefetch={false} className="dx-link">
               marketplace
             </Link>
@@ -389,11 +389,11 @@ export default function PluginsPage() {
         </p>
       </div>
 
-      <Section id="what" title="A plugin says what it can do">
+      <Section id="what" title="Plugin capabilities">
         <div className="dx-prose dx-lead">
           <p>
-            A plugin declares what it supports in its handshake, and the apps only ask for what it declared.
-            Five capabilities cover what a community alert network or a camera list needs.
+            A plugin lists its capabilities in the handshake. The apps request only the features it
+            lists. These five capabilities cover community alert networks and camera lists.
           </p>
         </div>
         <div className="dx-tbox">
@@ -470,7 +470,7 @@ export default function PluginsPage() {
           </li>
           <li>
             <span>
-              The full example lives in{" "}
+              See the full example in{" "}
               <a
                 href="https://github.com/nicglazkov/commutescout/tree/main/examples/flare-plugin"
                 className="dx-link"
@@ -649,14 +649,15 @@ export default function PluginsPage() {
       <Section id="shared" title="Shared data">
         <div className="dx-prose dx-lead">
           <p>
-            Most plugin alerts exist because a person was somewhere: a report of police is also a report of
-            where the reporter was. So CommuteScout serves a plugin&apos;s alerts only in a small circle around
-            the person asking, and a map zoomed out to a region shows none.
+            A police sighting can reveal the reporter&rsquo;s location. For privacy, CommuteScout
+            normally shows plugin alerts only in a small circle around you. Zoom out to a region and they
+            disappear.
           </p>
           <p>
-            Some data is not like that. A fixed camera is the same fact for everyone and says nothing about
-            anybody. A plugin whose alerts are all of that kind can be marked <strong>shared</strong> in the
-            catalog. Its alerts are read whole through <C>snapshot</C> and shown across the map at any zoom.
+            A fixed camera has the same location for everyone and reveals nothing about a person. If all
+            of a plugin&rsquo;s alerts work that way, CommuteScout can mark it <strong>shared</strong> in
+            the catalog. CommuteScout gets the full list through <C>snapshot</C> and shows it at any
+            zoom.
           </p>
         </div>
         <Callout>
@@ -688,10 +689,10 @@ export default function PluginsPage() {
       <Section id="conformance" title="Conformance">
         <div className="dx-prose dx-lead">
           <p>
-            One command runs the suite against a live plugin: handshake shape, an alerts call inside the
-            coverage box, every alert validated against this page, the caps, and, when declared, a report and
-            a confirm round trip with a clearly marked test record. The backend and the apps accept exactly
-            what the check accepts.
+            Run this command against a live plugin. It checks the handshake, requests alerts inside the
+            coverage box and checks each alert and the response limits against this page. If the plugin
+            supports reports and confirmations, it tests those calls with a clearly marked test record.
+            The backend and apps accept exactly what passes the check.
           </p>
         </div>
         <CodeBlock code="python -m ca_roads.flare check https://your-plugin.example" lang="bash" title="Check a plugin" />

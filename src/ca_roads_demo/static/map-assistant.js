@@ -50,7 +50,7 @@ const LOAD_MSGS = [
   'Checking road closures',
   'Scanning chain controls',
   'Looking for fires near the road',
-  'Putting the picture together',
+  'Preparing your answer',
 ];
 const loadtime = document.getElementById('loadtime');
 let loadTimer = null, loadIdx = 0, loadStart = 0;
@@ -67,8 +67,8 @@ function startLoader() {
     loadIdx = (loadIdx + 1) % LOAD_MSGS.length;
     loadmsg.textContent = LOAD_MSGS[loadIdx];
     const elapsed = (Date.now() - loadStart) / 1000;
-    if (elapsed > 30) loadtime.textContent = 'still working, almost there';
-    else if (elapsed > 15) loadtime.textContent = 'busy feeds today, can take up to 30 seconds';
+    if (elapsed > 30) loadtime.textContent = 'still checking';
+    else if (elapsed > 15) loadtime.textContent = 'this can take up to 30 seconds';
   }, 2100);
 }
 function loaderNote(text) { loadmsg.textContent = text; }
@@ -596,7 +596,7 @@ async function runQuery(question, prior) {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      askFail((err.error || `The assistant could not answer (error ${res.status}).`) + ' Try again in a moment.');
+      askFail((err.error || `The assistant couldn’t answer (error ${res.status}).`) + ' Try again in a moment.');
       return;
     }
     const reader = res.body.getReader();
@@ -628,7 +628,7 @@ async function runQuery(question, prior) {
         if (msg.done) { statusEl.textContent = ''; }
       }
     }
-    if (!raw && askErr.hidden) askFail('No answer came back. Try again in a moment.');
+    if (!raw && askErr.hidden) askFail('No response. Try again in a moment.');
     if (!prior && raw) {
       lastQuestion = question;
       lastAnswerRaw = raw;

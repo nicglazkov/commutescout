@@ -37,11 +37,11 @@ export default function HeroSection() {
           </Link>
 
           <h1 className="cs-display cs-rise mt-6 [animation-delay:60ms]">
-            Live road conditions, straight from the source
+            Live road conditions
           </h1>
           <p className="cs-lede cs-rise mt-6 max-w-[32rem] [animation-delay:120ms]">
-            Incidents, closures, chain controls, cameras and wildfires from 55 official sources
-            across 37 states, on one live map.
+            See incidents, closures, chain controls, cameras and wildfires from 55 official sources
+            across 37 states on one map.
           </p>
 
           <div className="cs-rise mt-8 flex flex-wrap items-center gap-3 [animation-delay:180ms]">
@@ -67,7 +67,7 @@ export default function HeroSection() {
           </div>
 
           <p className="cs-rise mt-6 text-sm text-cs-ink-3 [animation-delay:240ms]">
-            Free, with no account needed.
+            Free. No account needed.
           </p>
         </div>
 

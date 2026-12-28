@@ -46,14 +46,14 @@ const OTHER_WAYS = [
   {
     icon: Bug,
     href: "https://github.com/nicglazkov/commutescout/issues",
-    text: "Found a bug? Open a GitHub issue.",
-    note: "Public, so others can see it too.",
+    text: "Report a bug on GitHub",
+    note: "Anyone can read the issue.",
   },
   {
     icon: ShieldAlert,
     href: "https://github.com/nicglazkov/commutescout/security/advisories/new",
-    text: "Security issue? Report it privately.",
-    note: "A private GitHub security advisory.",
+    text: "Report a security issue",
+    note: "Use a private GitHub security advisory.",
   },
 ];
 
@@ -67,7 +67,7 @@ export default function ContactPage() {
         <div className="lg:col-span-5">
           <h1 className="cs-display cs-rise">Contact</h1>
           <p className="cs-lede cs-rise mt-6 max-w-[30rem] [animation-delay:120ms]">
-            Send a message and the CommuteScout team will get back to you.
+            Send us a message and we&rsquo;ll get back to you.
           </p>
 
           <h2 className="mt-14 text-sm font-medium text-cs-ink">Other ways to reach us</h2>
@@ -138,10 +138,10 @@ export default function ContactPage() {
             </form>
             <FormNotice
               messages={{
-                sent: { ok: true, text: "Message sent. We will get back to you soon." },
-                invalid: { ok: false, text: "Name, a valid email, and a message are required." },
-                verify: { ok: false, text: "The bot check did not pass. Please try again." },
-                failed: { ok: false, text: "Sending failed. Please try again in a minute." },
+                sent: { ok: true, text: "Message sent. We’ll get back to you soon." },
+                invalid: { ok: false, text: "Enter your name, a valid email address and a message." },
+                verify: { ok: false, text: "The bot check failed. Please try again." },
+                failed: { ok: false, text: "We couldn’t send your message. Try again in a minute." },
               }}
             />
           </div>

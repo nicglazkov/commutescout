@@ -168,8 +168,8 @@ function FeedStatus({ feed, at }: { feed: Feed; at: number | null }) {
   const now = useNow(at !== null);
   const live = feed === "live";
   let text: ReactNode = "Connecting to the live map";
-  if (feed === "live" && at !== null) text = <>Live · updated {ago(now - at)}</>;
-  if (feed === "sample") text = "Saved sample · dev preview only";
+  if (feed === "live" && at !== null) text = <>Live, updated {ago(now - at)}</>;
+  if (feed === "sample") text = "Saved sample for dev preview only";
   if (feed === "down") text = "Live data is unavailable right now";
   return (
     <span className="inline-flex min-w-0 items-center gap-2 font-medium text-cs-ink">
@@ -201,8 +201,8 @@ function MapCard() {
     <>
       <Sample>The live map</Sample>
       <p className="mt-1.5 text-[0.875rem] leading-snug text-cs-ink">
-        Each dot is a report from an official feed, placed where the agency put it. Open the map to
-        zoom in to lanes, cameras and message signs.
+        Each dot marks the location an agency reported. Open the map and zoom in to see lanes, cameras
+        and message signs.
       </p>
     </>
   );
@@ -211,7 +211,7 @@ function MapCard() {
 function RouteCard() {
   return (
     <>
-      <Sample>Route · sample trip</Sample>
+      <Sample>Sample route</Sample>
       <div className="mt-1.5 flex items-baseline justify-between gap-3">
         <p className="text-[0.9375rem] font-semibold text-cs-ink">Home to Work</p>
         <p className="text-[0.8125rem] tabular-nums text-cs-ink-2">{ROUTE_LEG} mi</p>
@@ -243,7 +243,7 @@ function RouteCard() {
 function WatchCard() {
   return (
     <>
-      <Sample>Watch area · sample alert</Sample>
+      <Sample>Sample watch alert</Sample>
       <div className="mt-2 flex gap-2.5">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--cs-radius-sm)] bg-cs-accent-soft text-cs-accent">
           <Bell aria-hidden className="size-3.5" />
@@ -253,7 +253,7 @@ function WatchCard() {
           <p className="text-[0.8125rem] leading-snug text-cs-ink-2">Right lane blocked. Reported 1 min ago.</p>
         </div>
       </div>
-      <p className="mt-2.5 text-[0.75rem] leading-snug text-cs-ink-3">A push when something new appears in an area you watch.</p>
+      <p className="mt-2.5 text-[0.75rem] leading-snug text-cs-ink-3">Get a push notification for new reports in your area.</p>
     </>
   );
 }
@@ -261,7 +261,7 @@ function WatchCard() {
 function AskCard() {
   return (
     <>
-      <Sample>Your assistant · sample answer</Sample>
+      <Sample>Sample assistant answer</Sample>
       <p className="mt-2 ml-auto w-fit max-w-[92%] rounded-[var(--cs-radius-md)] rounded-br-sm bg-cs-ink px-2.5 py-1.5 text-[0.8125rem] leading-snug text-cs-bg">
         I fly at 9 tomorrow. When should I leave home?
       </p>
@@ -270,7 +270,7 @@ function AskCard() {
         <Check aria-hidden className="size-3 text-cs-ok" />
       </p>
       <p className="mt-1.5 text-[0.8125rem] leading-snug text-cs-ink">
-        Leave by 6:40. It is 41 min with traffic, 9 more than usual, because of a crash at mile 11.2.
+        Leave by 6:40. The drive takes 41 min with traffic. A crash at mile 11.2 adds 9 min to the usual drive.
       </p>
     </>
   );

@@ -54,7 +54,7 @@ export function StateCoverageTable({ rows }: { rows: StateRow[] }) {
   return (
     <div className="dx-matrix" tabIndex={0} role="region" aria-label="Coverage by state, scrollable">
       <table>
-        <caption className="sr-only">What each live state has on the map</caption>
+        <caption className="sr-only">Map coverage by state</caption>
         <thead>
           <tr>
             <th scope="col">State</th>

@@ -163,7 +163,7 @@ function Phone({ st, play }: { st: State; play: boolean }) {
               <li key={f.k}>
                 <span className="pfl-lane-name">{f.name}</span>
                 <span className="pfl-lane-what">
-                  {f.what} · <span className="pfl-nowrap">re-checked after <b>{f.every}</b></span>
+                  {f.what}, <span className="pfl-nowrap">re-checked after <b>{f.every}</b></span>
                 </span>
                 <span className="pfl-lane-bar" aria-hidden="true">
                   <i style={{ width: `${Math.max(4, fr * 100)}%` }} data-due={due(st, i) ? "" : undefined} />
@@ -209,15 +209,15 @@ export default function PipelineFlow({ n = 1 }: { n?: number | string }) {
       n={n}
       title="From agency feed to your map"
       className="csf-pipeline"
-      hint={play ? `Running ${SPEED}× faster than real time` : "A still moment; motion is off"}
+      hint={play ? `Running ${SPEED}× faster than real time` : "Animation off"}
       readout={<span aria-hidden="true">{sayAt(st)}</span>}
       legend={
         <ul className="csf-keys">
           <li className="csf-key">
-            <span className="pfl-key-bar" /> Our copy is fresh; the bar is its age
+            <span className="pfl-key-bar" /> Fresh copy. The bar shows its age.
           </li>
           <li className="csf-key">
-            <span className="pfl-key-bar" data-due="" /> Due: re-checked at the next combine
+            <span className="pfl-key-bar" data-due="" /> Due for the next update
           </li>
           <li className="csf-key">
             <span className="pfl-key-dot" /> Data on the move
@@ -229,8 +229,8 @@ export default function PipelineFlow({ n = 1 }: { n?: number | string }) {
       }
       caption={
         <>
-          Each source is re-checked on its own schedule. A copy is used until it is due, then refreshed at the next combine,
-          which runs every 30 seconds. Your map downloads the combined file only when it has changed, and the API and AI
+          We combine the feeds every 30 seconds. Each source has its own update schedule, so we check
+          only the ones due for an update. Your map downloads the combined file only when it has changed, and the API and AI
           assistant read the same copies. If a source stops answering, its last copy stays on the map, marked with its age,
           for 10 minutes to an hour depending on the source. Signs and road weather are combined every 5 minutes, and camera
           lists every hour.

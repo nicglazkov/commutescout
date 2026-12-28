@@ -10,8 +10,8 @@ import { FigureFrame } from "./frame";
 
 type Node = { t: string; d: string; owner: "plugin" | "cs" | "app" };
 const LISTED: Node[] = [
-  { t: "Plugin server", d: "Answers with alerts around an area", owner: "plugin" },
-  { t: "Checks", d: "Every answer is checked against the protocol", owner: "cs" },
+  { t: "Plugin server", d: "Returns alerts near the area", owner: "plugin" },
+  { t: "Checks", d: "Checks each response against the protocol", owner: "cs" },
   { t: "Labels", d: "Each alert carries the plugin's name and trust level", owner: "cs" },
   { t: "Map and apps", d: "Shown to everyone who uses the plugin", owner: "app" },
 ];
@@ -19,7 +19,7 @@ const PRIVATE: Node[] = [
   { t: "Your settings", d: "The plugin's address, and a token if it needs one", owner: "app" },
   { t: "Your app", d: "Asks the plugin for alerts around an area", owner: "app" },
   { t: "Plugin server", d: "Answers your app directly", owner: "plugin" },
-  { t: "Your map", d: "Only you see it. CommuteScout does not see or pass it on", owner: "app" },
+  { t: "Your map", d: "Only you see it. CommuteScout never receives or shares it.", owner: "app" },
 ];
 const OWNER = { plugin: "Plugin", cs: "CommuteScout", app: "You" };
 
@@ -67,8 +67,9 @@ export default function PluginFlow({ n = 8 }: { n?: number | string }) {
       }
       caption={
         <>
-          A listed plugin is read by CommuteScout, checked, and shown with its name on it. A private plugin is yours alone: your
-          app calls it directly. Either way the plugin learns an area, never your exact position.
+          CommuteScout checks alerts from listed plugins and shows the plugin name on each alert. Your
+          app contacts private plugins directly. In both cases the plugin gets an area, never your exact
+          position.
         </>
       }
     >

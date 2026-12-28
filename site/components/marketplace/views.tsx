@@ -222,4 +222,4 @@ export function Card({ s, isInstalled, onToggle, showTrust, featured }: { s: Sou
 }
 
 export const UNREVIEWED_NOTE =
-  "Not reviewed by CommuteScout. Its alerts come from its operator, not from official sources. It alerts only after you tick that notice at install, and only in the apps. Turn its alerts, or speaking them, on or off in Settings > Alerts.";
+  "CommuteScout hasn’t reviewed this plugin. Its alerts come from the operator, not from official sources. You’ll only get alerts in the apps if you check the box when you install it. In Settings > Alerts, you can turn alerts and spoken announcements on or off separately.";

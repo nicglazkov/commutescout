@@ -72,7 +72,7 @@ export function QuickstartSteps({ docsHref }: { docsHref: string }) {
         <span className="dx-qs-n" aria-hidden="true">3</span>
         <div>
           <h3>Read the response</h3>
-          <p>Speed now against free flow, where the reading came from, and the time the data is as of.</p>
+          <p>Compare the current speed with free-flow speed and check the source and time of the reading.</p>
         </div>
       </li>
       </ol>
@@ -90,7 +90,7 @@ export function Quickstart({ apiRoot }: { apiRoot: string }) {
   return (
     <div className="dx-qs-panels">
       <div className="dx-qs-req">
-        <CodeBlock code={command} lang="bash" title="2 · Request" />
+        <CodeBlock code={command} lang="bash" title="2. Request" />
         <div className="dx-qs-key">
           <label htmlFor={inputId}>Paste your key to fill it in</label>
           <input
@@ -108,7 +108,7 @@ export function Quickstart({ apiRoot }: { apiRoot: string }) {
           <p id={noteId}>Optional. It stays on this page.</p>
         </div>
       </div>
-      <CodeBlock code={RESPONSE} lang="json" title="3 · 200 OK, sample response" copy={false} className="dx-qs-resp" />
+      <CodeBlock code={RESPONSE} lang="json" title="3. 200 OK, sample response" copy={false} className="dx-qs-resp" />
     </div>
   );
 }

@@ -146,6 +146,8 @@
 .watch .gate-copy { color:var(--dim); font-size:.85rem; margin-bottom:14px }
 .watch .gate-ask { color:var(--dim); font-size:.82rem; margin:14px 0 0 }
 .watch .gate-ask a { color:var(--sky) }
+.watch .gate-ask .detbtn { border:0; padding:0; background:none; font:inherit;
+  color:var(--sky); text-decoration:underline; cursor:pointer }
 .watch .hidden { display:none !important }
 /* New key: three numbered steps (copy, pick an app, add it). The app
    tiles carry a one-line hint under the name so ChatGPT and Claude read

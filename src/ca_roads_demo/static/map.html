@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f33">
 <title>CommuteScout - live road conditions, traffic map, and route planner</title>
-<meta name="description" content="Live traffic map and route planner across 37 states: incidents, lane closures, chain controls, wildfires, live highway cameras, and message signs from official DOT feeds. Deepest coverage in California.">
+<meta name="description" content="Live traffic map and route planner across 37 states: incidents, lane closures, chain controls, wildfires, live highway cameras, and message signs from official DOT feeds. California has the most detail.">
 <link rel="canonical" href="https://commutescout.com/map">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CommuteScout - live road conditions across 37 states">
@@ -78,7 +78,7 @@
       <ul class="devpop" id="devpop">
         <li><a href="/developers">Developers</a><span>REST API reference, keys and daily limits</span></li>
         <li><a href="/mcp">MCP Server</a><span>Connect Claude, ChatGPT, Cursor or any MCP client</span></li>
-        <li><a href="/marketplace">Marketplace</a><span>Plugins that add alerts to the map and the apps</span></li>
+        <li><a href="/marketplace">Marketplace</a><span>Alert plugins for the map and apps</span></li>
       </ul>
     </div>
     <a href="/app">Get the app</a>
@@ -181,7 +181,7 @@
            route planned, the row goes back to it instead. -->
       <button type="button" class="direntry" id="direntry">
         <span class="dirglyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9 14v-2.5a1.5 1.5 0 0 1 1.5-1.5H15M13 8l2 2-2 2"/></svg></span>
-        <span><b id="direntrytitle">Directions</b><small id="direntrysub">Plan a drive, with stops</small></span>
+        <span><b id="direntrytitle">Directions</b><small id="direntrysub">Plan a trip with stops</small></span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="psec" id="precentwrap" hidden>
         <h3 class="psubhead">Recent</h3>
@@ -189,7 +189,7 @@
       </div>
       <div class="psec">
         <div class="kickrow"><h3 class="kicker">Live near you</h3><span class="kcount" id="pchips"></span></div>
-        <div class="plist" id="plive"><p class="panenote">Loading what is on the map&hellip;</p></div>
+        <div class="plist" id="plive"><p class="panenote">Loading nearby reports&hellip;</p></div>
         <button type="button" class="seeall" id="pliveall" hidden>See all, worst first</button>
       </div>
       <p class="panenote psync"><span id="psync">Saved in this browser. Sign in to sync with the app and your AI assistant.</span>
@@ -303,7 +303,7 @@
     <section id="pane-ask" data-tool="ask" aria-labelledby="asktitle">
       <div class="phead"><h2 class="panehead" id="asktitle">Ask about your drive</h2>
         <button type="button" class="iconbtn paneclose" aria-label="Close Ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <p class="askintro" id="askintro">Ask the way you'd say it out loud. The answer reads the live feeds on the map.</p>
+      <p class="askintro" id="askintro">Ask in your own words. The assistant checks the same live feeds as the map.</p>
     <form id="form">
       <div class="searchrow">
         <input type="text" id="q" maxlength="300" required autocomplete="off"
@@ -319,7 +319,7 @@
       <div class="answer-card">
         <div class="loader" id="loader">
           <div class="roadbar"><span class="car"></span></div>
-          <div class="loadmsg" id="loadmsg">Waking up the dispatcher</div>
+          <div class="loadmsg" id="loadmsg">Checking live feeds</div>
           <div class="loadtime" id="loadtime">usually 5 to 15 seconds</div>
         </div>
         <div class="status" id="status"></div>
@@ -389,9 +389,8 @@
         <button type="button" class="iconbtn paneclose" aria-label="Close Watch areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <!-- signed out -->
       <section id="signin" class="hidden">
-        <p class="panenote">Draw an area anywhere CommuteScout covers, once.
-          It is checked about every 5 minutes, and you get an alert when an
-          incident, closure, chain control, or wildfire shows up inside it.</p>
+        <p class="panenote">Draw an area anywhere CommuteScout covers. We check it about every 5 minutes and alert you to
+          new incidents, closures, chain controls and wildfires.</p>
         <div class="card signin-card">
           <label class="agree" id="agreerow"><input type="checkbox" id="agree">
             <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>
@@ -435,7 +434,7 @@
       <!-- approved -->
       <section id="appzone" class="hidden">
         <div class="sub">Alerts are checked about every 5 minutes.
-          Informational only - verify with 511 before you drive.</div>
+          For information only. Check 511 before you drive.</div>
         <div class="card newwatch-card">
           <h2>New watch</h2>
           <div class="stepblock">
@@ -545,13 +544,13 @@
           wrong. Always verify with <a href="tel:511">511</a> or your state
           DOT before you drive, and never rely on this service for
           evacuation or emergency decisions. Your account email and the
-          areas you draw are stored to run your alerts - see the
+          areas you draw are stored to run your alerts. See the
           <a href="/privacy">privacy page</a> and <a href="/terms">terms</a>.
         </div>
       </section>
     </section>
     <section id="pane-alerts" data-tool="alerts" aria-labelledby="alertstitle">
-      <div class="phead"><h2 class="panehead" id="alertstitle">Live right now</h2>
+      <div class="phead"><h2 class="panehead" id="alertstitle">Live reports</h2>
         <button type="button" class="iconbtn paneclose" aria-label="Close Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <!-- What is in view, by kind: each chip is that kind's switch, on
            the map as well as in this list (it flips the same layers as
@@ -561,16 +560,16 @@
         <span class="kcount" id="livecount" aria-live="polite"></span>
         <label class="livesev"><input type="checkbox" id="liveserious"><span>Serious only</span></label>
       </div>
-      <div class="alertlist" id="alertlist"><p class="panenote">Move the map to list what is in view.</p></div>
+      <div class="alertlist" id="alertlist"><p class="panenote">Move the map to see reports in view.</p></div>
       <details class="kpiwrap">
-        <summary>Totals across every covered state</summary>
+        <summary>Totals for all covered states</summary>
         <div class="kpis" id="kpis">
-          <div><b id="k-inc">–</b>active incidents</div>
-          <div><b id="k-clo">–</b>closures in place</div>
-          <div><b id="k-cc">–</b>chain controls</div>
-          <div><b id="k-wf">–</b>wildfires tracked</div>
-          <div><b id="k-cam">–</b>cameras online</div>
-          <div><b id="k-st">–</b>states covered</div>
+          <div><b id="k-inc">…</b>active incidents</div>
+          <div><b id="k-clo">…</b>closures in place</div>
+          <div><b id="k-cc">…</b>chain controls</div>
+          <div><b id="k-wf">…</b>wildfires tracked</div>
+          <div><b id="k-cam">…</b>cameras online</div>
+          <div><b id="k-st">…</b>states covered</div>
         </div>
       </details>
     </section>
@@ -662,19 +661,19 @@
       <!-- One place for the data: each feed's live status, grouped by
            state, then the full list page and the fine print. -->
       <div class="srclist" id="srclist"><p class="panenote">Checking the feeds&hellip;</p></div>
-      <p class="panenote"><a href="/data-sources">Every source, with coverage and update rates</a></p>
+      <p class="panenote"><a href="/data-sources">Sources, coverage and update times</a></p>
     <p class="legalfoot">
       Data: CHP, Caltrans, WFIGS, CAL FIRE, NWS, USGS, TomTom, 511 SF Bay,
       and the state DOT and 511 services listed above
       (including data powered by 511NY and TravelMidwest). Independent
-      service, not affiliated with any agency. Conditions change fast; verify
-      before you drive (511 or your state DOT).
+      service, not affiliated with any agency. Conditions change fast. Check 511 or your state DOT before
+      you drive.
       Questions are logged anonymously to improve answers. Traffic is
       measured with cookieless Cloudflare Web Analytics.
       Route previews and place lookup come from Stadia Maps, which sees
-      the coordinates involved. The Positron and Bright base maps load
+      the coordinates you use. The Positron and Bright base maps load
       tiles from OpenFreeMap, which sees your IP address and the map
-      area you are viewing; the other base maps are drawn from files we
+      area you&rsquo;re viewing. The other base maps use files we
       host. Map data (c) OpenStreetMap contributors.
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
@@ -695,7 +694,7 @@
          are switched off, the command palette hint beside it, locate and
          zoom bottom right, and the live status just right of the panel. -->
     <div class="maptr">
-      <button type="button" class="cpalhint" id="cpalhint" aria-keyshortcuts="Meta+K Control+K" title="Search places, layers and actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search or do anything <kbd id="cpalkey">Ctrl K</kbd></button>
+      <button type="button" class="cpalhint" id="cpalhint" aria-keyshortcuts="Meta+K Control+K" title="Search places, layers and actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search and commands <kbd id="cpalkey">Ctrl K</kbd></button>
       <button type="button" class="mapfab" id="layersbtn" aria-expanded="false" aria-controls="pane-layers">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 4.5-8 4.5-8-4.5z"/><path d="m4 13 8 4.5 8-4.5M4 17l8 4.5 8-4.5"/></svg><span class="lbl">Layers</span><span class="offbadge" id="layersoff" hidden></span></button>
     </div>
@@ -708,7 +707,7 @@
       </div>
     </div>
     <button type="button" class="livepill" id="livepill" aria-expanded="false" title="Data-source status">
-      <i aria-hidden="true"></i><span id="liveage">Live</span><span class="sep" aria-hidden="true">&middot;</span><span id="livesrc">checking sources</span>
+      <i aria-hidden="true"></i><span id="liveage">Live</span><span class="sep" aria-hidden="true">&nbsp;</span><span id="livesrc">checking sources</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
   <div class="resizer" id="inspresize" role="separator" aria-orientation="vertical" aria-label="Resize the details pane" tabindex="0" hidden></div>

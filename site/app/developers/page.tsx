@@ -27,14 +27,14 @@ import reference from "@/lib/api-reference.json";
 export const metadata: Metadata = {
   title: "Developers - CommuteScout",
   description:
-    "Use CommuteScout's live road data from your own code: a REST API with an OpenAPI document, keys and limits, and every tool documented parameter by parameter.",
+    "Use CommuteScout’s REST API to get live road data. Get a key, check request limits and find each tool’s parameters in the reference or OpenAPI document.",
   alternates: {
     canonical: "https://commutescout.com/developers",
   },
   openGraph: {
     title: "Developers - CommuteScout",
     description:
-      "Use CommuteScout's live road data from your own code: a REST API with an OpenAPI document, keys and limits, and every tool documented parameter by parameter.",
+      "Use CommuteScout’s REST API to get live road data. Get a key, check request limits and find each tool’s parameters in the reference or OpenAPI document.",
     url: "https://commutescout.com/developers",
     images: ["/static/shots/og.png"],
   },
@@ -72,8 +72,8 @@ const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
 const GROUPS: { id: string; title: string; blurb: string; tools: string[] }[] = [
   {
     id: "tools-trips",
-    title: "Trips, anywhere in the US",
-    blurb: "Plan a drive between any two US places, pick the best time to leave, resolve an address, and read your saved places.",
+    title: "Trips across the US",
+    blurb: "Plan a drive between any two places in the US, find the best time to leave, look up an address or get your saved places.",
     tools: ["plan_trip", "best_time_to_go", "find_place", "get_my_places"],
   },
   {
@@ -85,7 +85,7 @@ const GROUPS: { id: string; title: string; blurb: string; tools: string[] }[] = 
   {
     id: "tools-ca",
     title: "California, in depth",
-    blurb: "California publishes the deepest feeds, so these tools read them directly: highway patrol logs, closures in place, chain controls, fires, cameras and message signs.",
+    blurb: "California publishes the most detail. These tools read highway patrol logs, active closures, chain controls, fires, cameras and message signs directly from state feeds.",
     tools: [
       "check_route",
       "check_region",
@@ -136,17 +136,17 @@ const ERROR_SHAPE = `{
 }`;
 
 const ERRORS = [
-  ["400", "missing_parameter", "A required parameter is absent. The message names it."],
-  ["400", "unknown_parameter", "A parameter the tool does not have. The hint lists the accepted names."],
+  ["400", "missing_parameter", "The message tells you which required parameter is missing."],
+  ["400", "unknown_parameter", "The tool doesn’t recognize a parameter. Check the hint for valid names."],
   ["400", "invalid_parameter", "A value of the wrong type, for example radius_km=wide."],
-  ["400", "tool_error", "The tool refused the arguments for a reason it explains."],
+  ["400", "tool_error", "The message explains why the tool rejected the arguments."],
   ["401", "missing_key", "No key was sent. Create a free key (see Keys and limits) and send it with every request."],
   ["401", "invalid_key", "The key is unknown or has been revoked."],
   ["404", "unknown_tool", "No tool by that name. The index at /v1 lists them."],
   ["429", "rate_limited", "Too many requests at once. Retry-After says how long to wait."],
   ["429", "daily_limit", "Your account has used today's requests. Retry-After is 3600."],
-  ["502", "upstream_error", "A source feed did not answer. Retry in a minute."],
-  ["503", "keys_unavailable", "Keys cannot be checked right now. Retry in a minute."],
+  ["502", "upstream_error", "A source didn’t respond. Try again in a minute."],
+  ["503", "keys_unavailable", "We can’t check keys right now. Try again in a minute."],
 ];
 
 // [tier, sustained, burst, per UTC day], from apikeys.py TIERS
@@ -159,34 +159,34 @@ const TIERS = [
 // Phrased as what to do; the one hard "no" (reselling) says so plainly.
 const RULES = [
   {
-    title: "Poll no faster than the data changes.",
+    title: "Match your polling to the feed.",
     body:
-      "Every tool in the reference says how often its source refreshes. Asking more often returns the same answer and spends your limit. A dashboard that re-reads incidents every 60 seconds and closures every five minutes is doing it right.",
+      "Check the refresh interval for each tool. Polling more often counts against your limit and returns the same data. For example, a dashboard can check incidents every 60 seconds and closures every five minutes.",
   },
   {
     title: "Keep your key on a server you control.",
     body:
-      "A key is a secret. Call the API from your own server, not from a web page or a mobile app, where anyone can read the key and spend your limit.",
+      "Call the API from your server, not from a web page or a mobile app. Anyone who can see the key can copy it and use up your requests.",
   },
   {
     title: "Use one key per app or job.",
     body:
-      "Then a leak only costs one key. Revoke a leaked key in Settings. Requests with it stop within a minute.",
+      "If a key leaks, you can revoke it in Settings without affecting your other apps. The key stops working within a minute.",
   },
   {
-    title: "Build on the supported surface.",
+    title: "Use the supported API, MCP server or snapshots.",
     body:
-      "That is this API, the MCP server and the bulk snapshots. Everything under commutescout.com/api serves the site's own pages and changes without notice.",
+      "The site uses commutescout.com/api internally. Those endpoints can change without notice.",
   },
   {
-    title: "Show how fresh the data is, and where it came from.",
+    title: "Show the source and update time.",
     body:
-      "It is a live compilation of agency feeds, each with its own delay, so it is neither complete nor official. Show the data_as_of time next to what you display, name the source, and tell your users to verify with 511 or the state DOT before they drive. It is not for evacuation or emergency decisions.",
+      "Each agency feed has its own delay. The combined data is incomplete and unofficial. Show the source and data_as_of time next to the data. Tell users to verify with 511 or the state DOT before they drive. Don’t use it for evacuation or emergency decisions.",
   },
   {
-    title: "Build on the data rather than reselling it.",
+    title: "Use the data in your product.",
     body:
-      "Use it inside your product. Redistributing the raw feeds as a feed of your own is not allowed. If your product needs the whole stream, use the bulk snapshots with attribution, or contact us.",
+      "You can’t redistribute the raw feeds as your own. If your product needs the whole stream, use the bulk snapshots with attribution, or contact us.",
   },
 ];
 
@@ -270,8 +270,8 @@ export default function DevelopersPage() {
       title="REST API"
       dek={
         <>
-          The same live road data as the map, from your own code. Every tool is one GET request with your
-          API key.
+          Get the same live road data you see on the map. Each tool takes one GET request with your API
+          key.
         </>
       }
       headExtra={<QuickstartSteps docsHref={`${API_ROOT}/docs`} />}
@@ -293,8 +293,8 @@ export default function DevelopersPage() {
           <div>
             <dt>Versioning</dt>
             <dd>
-              The path carries the version. Changes within <C>/v1</C> only add things: new fields, new
-              parameters with defaults, new tools. A breaking change would ship as <C>/v2</C>, with{" "}
+              The version is in the URL. Changes to <C>/v1</C> only add fields, parameters with defaults
+              or tools. Breaking changes would go in <C>/v2</C>, with{" "}
               <C>/v1</C> kept running.
             </dd>
           </div>
@@ -338,7 +338,7 @@ export default function DevelopersPage() {
         <div className="dx-prose dx-lead">
           <p>
             Every request needs a key. Send it as <C>X-API-Key</C> or as <C>Authorization: Bearer</C>.
-            Limits belong to your account and are shared by all of its keys.
+            All keys on your account share the same limits.
           </p>
         </div>
         <CodeBlock code={CURL_BEARER} lang="bash" title="The same key as a bearer token" />
@@ -371,9 +371,10 @@ export default function DevelopersPage() {
             working within a minute.
           </li>
           <li>
-            Responses carry <C>RateLimit-Limit</C> and <C>RateLimit-Remaining</C> for the day. Too many
-            requests at once is a 429 with <C>Retry-After: 2</C>. A used-up day is a 429 with{" "}
-            <C>Retry-After: 3600</C>. Days reset at midnight UTC.
+            Check <C>RateLimit-Limit</C> and <C>RateLimit-Remaining</C> for your daily limit and
+            remaining requests. Too many requests at once return a 429 with <C>Retry-After: 2</C>.
+            Hitting the daily limit returns a 429 with{" "}
+            <C>Retry-After: 3600</C>. The daily limit resets at midnight UTC.
           </li>
           <li>
             The same key and limits work for the REST API and the{" "}
@@ -389,7 +390,7 @@ export default function DevelopersPage() {
           <a href="mailto:hello@commutescout.com" className="dx-link">
             hello@commutescout.com
           </a>{" "}
-          with what you are building and the volume you expect.
+          and tell us what you&rsquo;re building and how many requests you expect.
         </Callout>
       </Section>
 
@@ -419,24 +420,23 @@ export default function DevelopersPage() {
           <div>
             <dt>Lists</dt>
             <dd>
-              Carry <C>count</C>. A capped list also carries <C>total</C> and <C>truncated: true</C>,
-              and a note saying so. Counts are exact even when the list is cut.
+              Every list includes <C>count</C>. If the server cuts a list short, it also includes
+              <C>total</C>, <C>truncated: true</C> and a note. Counts stay exact.
             </dd>
           </div>
           <div>
             <dt>Sources</dt>
             <dd>
-              Every response lists each source it read with <C>ok</C> and <C>data_as_of</C>. When a
-              source is down the response still answers from the others and marks that one{" "}
+              Each response includes <C>ok</C> and <C>data_as_of</C> for each source. If one source is
+              down, you still get data from the others. The unavailable source shows{" "}
               <C>ok: false</C>.
             </dd>
           </div>
           <div>
             <dt>Notes</dt>
             <dd>
-              A <C>notes</C> list explains anything the server did on your behalf, such as clamping a
-              radius or listing the corridors when a route did not match. Read it. It is meant for
-              people.
+              Check <C>notes</C> for a plain explanation of any changes the server made, like limiting a
+              radius or listing corridors when none matched the route.
             </dd>
           </div>
           <div>
@@ -482,15 +482,16 @@ export default function DevelopersPage() {
           </table>
         </div>
         <Callout>
-          Retry only 429, 502 and 503: after the <C>Retry-After</C> the response gives, or one minute when
-          it gives none, with backoff. A 400 or 401 will not fix itself.
+          Retry only 429, 502 and 503 responses. Wait as long as <C>Retry-After</C> specifies, or one
+          minute if it&rsquo;s missing. Back off on repeated attempts. For a 400 or 401, fix the request
+          first.
         </Callout>
       </Section>
 
       <Section id="tools" title="Tool reference">
         <div className="dx-prose dx-lead">
           <p>
-            Each tool lists its parameters, what it reads, how fresh that is, and what it caps. Replace the
+            Each tool lists its parameters, sources, refresh intervals and limits. Replace the
             capitalized placeholders (<C>LAT,LON</C>, <C>ROUTE</C>, <C>PLACE</C> and the like) with your
             own values. <C>home</C> and <C>work</C> work when your account has them saved. Optional
             parameters combine. Leave them out to get everything.
@@ -541,9 +542,9 @@ export default function DevelopersPage() {
       <Section id="bulk" title="Bulk snapshots">
         <div className="dx-prose dx-lead">
           <p>
-            The map reads three gzip JSON snapshots instead of the API. They are public and the cheapest
-            way to read everything at once. They hold the same records as the map&apos;s markers, so their
-            shape follows the map, not this API, and it can change between releases.
+            The map gets its data from three public gzip JSON snapshots. They&rsquo;re the cheapest way
+            to get everything at once. The records match the map markers and use the map&rsquo;s format,
+            which can change between releases.
           </p>
         </div>
         <div className="dx-tbox">
@@ -571,8 +572,8 @@ export default function DevelopersPage() {
         </div>
         <div className="dx-prose dx-mt-20">
           <p>
-            An object is only uploaded when its contents changed. Fetch with <C>If-None-Match</C> and honor
-            the <C>Cache-Control</C> you get back. Attribution applies exactly as it does to the API.
+            We upload a file only when its contents change. Send <C>If-None-Match</C> and follow the
+            <C>Cache-Control</C> header in the response. The API attribution rules apply here too.
           </p>
         </div>
       </Section>
@@ -580,9 +581,9 @@ export default function DevelopersPage() {
       <Section id="flare" title="Flare plugins">
         <div className="dx-prose dx-lead">
           <p>
-            Flare is CommuteScout&apos;s open protocol for third-party alert sources: a small HTTPS contract
-            a plugin server implements (handshake, alerts by radius, reports, confirmations) so that anyone
-            can run a public or private source that shows on the map and in the apps.{" "}
+            With Flare, you can run a public or private alert source for the map and apps. It&rsquo;s
+            CommuteScout&rsquo;s open HTTPS protocol for plugin handshakes, alerts within a radius,
+            reports and confirmations.{" "}
             <Link href="/plugins" prefetch={false} className="dx-link">
               Read the plugins page
             </Link>
@@ -595,7 +596,7 @@ export default function DevelopersPage() {
 
       <Section id="rules" title="Guidelines">
         <div className="dx-prose dx-lead">
-          <p>Six habits that keep your app fast, within its limits, and honest with the people using it.</p>
+          <p>How to stay within your limits and show users where the data came from.</p>
         </div>
         <ol className="dx-rules">
           {RULES.map((r) => (
