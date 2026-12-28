@@ -29,14 +29,14 @@ const WAYS = [
   {
     n: "02",
     title: "Route planner",
-    body: "Compare routes with everything reported along each one. Export to GPX or KML.",
+    body: "Compare routes and see what’s been reported along each one. Export to GPX or KML.",
     href: "/map",
     cta: "Plan a route",
   },
   {
     n: "03",
     title: "Watch areas",
-    body: "Draw an area. Get a push or an email when an incident, closure, chain control or fire appears in it.",
+    body: "Draw an area on the map to get push or email alerts for incidents, closures, chain controls and fires.",
     href: "/watch",
     cta: "Set up a watch area",
   },
@@ -91,7 +91,7 @@ export function Coverage() {
       <div className="cs-container grid gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <h2 id="coverage-title" className="cs-h2">
-            Clear answers, state by state
+            What each state reports
           </h2>
           <p className="cs-lede mt-5 max-w-[30rem]">
             Road reports come from each state&rsquo;s own agencies: {AGENCY_FEED_COUNT} official
@@ -117,7 +117,7 @@ export function Coverage() {
 // routing around closures with alternates, watch-area pushes (see /app).
 const DRIVE_POINTS = [
   { icon: Volume2, text: "Closures, chain controls, crashes and reports on your route, read out before you reach them." },
-  { icon: Navigation, text: "Turn-by-turn directions that route around closures, with alternates to pick from." },
+  { icon: Navigation, text: "Turn-by-turn directions around closures, with alternate routes to choose from." },
   { icon: Bell, text: "A push notification when something new appears in one of your watch areas." },
 ];
 
@@ -134,8 +134,8 @@ export function DriveBand() {
             Also on iPhone and Android
           </h2>
           <p className="cs-lede mt-5 max-w-[32rem]">
-            The same live road data, with turn-by-turn directions and alerts spoken ahead of
-            time. Free while in beta.
+            Get turn-by-turn directions and hear alerts before you reach a problem. The app uses the same
+            live road data and is free during beta.
           </p>
           <ul className="mt-8 max-w-[32rem] space-y-4">
             {DRIVE_POINTS.map(({ icon: Icon, text }) => (

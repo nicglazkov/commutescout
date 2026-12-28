@@ -8,14 +8,14 @@ import UsCoverageMap from "@/components/figures/us-coverage-map";
 export const metadata: Metadata = {
   title: "About - CommuteScout",
   description:
-    "CommuteScout puts official road data from state agencies, the National Weather Service and wildfire agencies on one live map, with the source and time on every answer.",
+    "See live road data from state agencies, the National Weather Service and wildfire agencies on one map. Each answer includes its source and update time.",
   alternates: {
     canonical: "https://commutescout.com/about",
   },
   openGraph: {
     title: "About - CommuteScout",
     description:
-      "CommuteScout puts official road data from state agencies, the National Weather Service and wildfire agencies on one live map, with the source and time on every answer.",
+      "See live road data from state agencies, the National Weather Service and wildfire agencies on one map. Each answer includes its source and update time.",
     url: "https://commutescout.com/about",
     images: ["/static/shots/og.png"],
   },
@@ -27,16 +27,16 @@ export const metadata: Metadata = {
 
 const principles = [
   {
-    title: "Only official sources",
-    body: "Every layer comes from the agency that publishes it, such as a state transportation department, a highway patrol or the National Weather Service. Nothing is scraped.",
+    title: "Official sources",
+    body: "Each layer comes directly from a state transportation department, a highway patrol or another agency like the National Weather Service. We don’t scrape any of the data.",
   },
   {
-    title: "Every answer names its sources",
-    body: "You can see where each answer came from, and when each source last updated.",
+    title: "Sources and update times",
+    body: "Each answer lists its sources and when each one last updated.",
   },
   {
     title: "Old data is labeled",
-    body: "If a source has not updated in a while, its data still shows, marked as out of date. If a source is down, CommuteScout says which one.",
+    body: "If a source stops updating, you’ll still see its last data marked as out of date. If a source is down, CommuteScout tells you which one.",
   },
 ];
 
@@ -45,7 +45,7 @@ export default function AboutPage() {
     <>
       <section className="cs-container pb-16 pt-14 md:pb-24 md:pt-20">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h1 className="cs-display cs-rise lg:col-span-6">Built on official road data</h1>
+          <h1 className="cs-display cs-rise lg:col-span-6">About the road data</h1>
           <p className="cs-lede cs-rise max-w-[34rem] [animation-delay:120ms] lg:col-span-6">
             CommuteScout puts 55 official sources on one live map: state transportation
             departments, highway patrols, the National Weather Service and wildfire agencies.
@@ -59,8 +59,7 @@ export default function AboutPage() {
             Coverage
           </h2>
           <p className="cs-lede mt-4 max-w-[40rem]">
-            Weather alerts, wildfires and live traffic cover every state. The stronger a
-            state&rsquo;s blue, the more road data comes from its own agencies.
+            Weather alerts, wildfires and live traffic cover every state. Darker blue means the state&rsquo;s own agencies publish more road data.
           </p>
           <div className="mt-12">
             <UsCoverageMap n={1} />
@@ -71,7 +70,7 @@ export default function AboutPage() {
       <section aria-labelledby="principles-title" className="border-t border-cs-line py-20 md:py-28">
         <div className="cs-container grid gap-10 md:grid-cols-12">
           <h2 id="principles-title" className="cs-h2 md:col-span-4">
-            What you can count on
+            How to read the data
           </h2>
           <ul className="md:col-span-8">
             {principles.map((p) => (

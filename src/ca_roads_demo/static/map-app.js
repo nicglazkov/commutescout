@@ -625,7 +625,7 @@ function popupFor(m, g) {
       ? '<span class="chip live"><i></i>LIVE</span>'
       : '<span class="chip fixed">' + (m.as_of ? 'POSTED RATE' : 'FIXED RATE') + '</span>';
     const range = (m.min === m.max) ? money(m.min)
-      : money(m.min) + '–' + money(m.max);
+      : money(m.min) + '-' + money(m.max);
     const entries = (m.entries || []).filter((e) => (e.rows || []).length);
     // Time saved, where the agency publishes lane-vs-lane travel
     // times (WSDOT): the honest answer to "is the toll worth it".
@@ -719,7 +719,7 @@ function popupFor(m, g) {
     return v2(ACC.rwis, 'Road weather', null,
       esc(m.station || m.name || 'Weather station'),
       esc(m.route || ''),
-      [none ? { text: 'This station is online. It has no readings right now.', gloss: true } : null],
+      [none ? { text: 'Station online. No current readings.', gloss: true } : null],
       facts, ['Source: ' + (m.src ? esc(m.src) + ' weather station'
         : 'Caltrans roadside weather station')]);
   }
@@ -858,7 +858,7 @@ function popupFor(m, g) {
   const hasShape = drawablePoly(m.poly);
   return v2(ACC.fire, 'Wildfire', m.discovered ? agoTxt(m.discovered) : null,
     esc((m.name || 'Wildfire')) + ' Fire', null,
-    [{ text: hasShape ? 'The outline is the mapped burn footprint.'
+    [{ text: hasShape ? 'The outline shows the mapped burn area.'
         : 'No mapped perimeter yet. The dot marks the reported origin.',
         gloss: true }],
     [size ? ['Size', size] : null, cont ? ['Contained', cont] : null,
@@ -1191,7 +1191,7 @@ function freshLazySign(key) {
 function lazySignHtml(d, reading) {
   if (!d) {
     return '<div class="body gloss">' + (reading ? 'Reading this sign…'
-      : 'This sign could not be read just now. Close this and open it again to retry.') + '</div>';
+      : 'Couldn’t read this sign. Close and reopen it to try again.') + '</div>';
   }
   const lines = d.lines || [];
   return (lines.length ? signBoard(lines) : '<div class="body gloss">This sign is blank right now.</div>') +
@@ -1334,8 +1334,8 @@ function tryFocus() {
     // say so instead of leaving a silently empty spot.
     L.popup({ maxWidth: 280 }).setLatLng(at).setContent(
       '<div class="pop"><div class="t">This alert has cleared</div>' +
-      '<div class="d">Nothing is being reported at this spot right ' +
-      'now. The ring marks where it was.</div></div>').openOn(map);
+      '<div class="d">No current reports here. ' +
+      'The ring marks the original location.</div></div>').openOn(map);
   }
 }
 
@@ -1467,7 +1467,7 @@ document.addEventListener('keydown', (e) => {
 function tollRangeText(m) {
   const money = (v) => '$' + v.toFixed(2).replace(/\.00$/, '');
   const range = m.min === m.max ? money(m.min)
-    : money(m.min) + '–' + money(m.max);
+    : money(m.min) + '-' + money(m.max);
   return range + (m.pricing === 'live' ? ' now' : '')
     + ', ' + (m.toll_type === 'required' ? 'toll road' : 'express lane');
 }
@@ -1718,7 +1718,7 @@ let lastLoadProgress = Date.now();
     if (mapDataShown) return;
     if (Date.now() - lastLoadProgress < 4500) { armRefreshPrompt(); return; }
     mapRefreshPrompt = true;
-    mapLoadingText.textContent = 'Still loading? Try refreshing the page';
+    mapLoadingText.textContent = 'Taking longer than usual. Try reloading.';
     mapLoadingEl.classList.add('clickable');
     mapLoadingEl.addEventListener('click', () => location.reload());
   }, 5000);
@@ -2362,7 +2362,7 @@ document.getElementById('settingssignin').addEventListener('click', () => {
   const sync = () => {
     pick.querySelectorAll('input').forEach((i) => { i.checked = i.value === csUnits.get(); });
     note.textContent = csUnits.chosen()
-      ? 'Saved on this device, and on your account when you are signed in.'
+      ? 'Saved on this device and in your account when you’re signed in.'
       : 'Following your device\'s locale (' +
         (csUnits.localeDefault() === 'mi' ? 'miles' : 'kilometers') + ') until you pick one.';
   };
@@ -2970,7 +2970,7 @@ function openInspector(m, g) {
   const sub = inspBody.querySelector('.p2 > .sub, .pop > .sub');
   inspTitle.textContent = h4 ? h4.textContent : kind;
   inspWhen.textContent = [h4 ? kind : null, sub ? sub.textContent : null, ago ? ago.textContent : null]
-    .filter(Boolean).join(' · ');
+    .filter(Boolean).join(', ');
   for (const el of [inspBody.querySelector('.p2 > .hd'), h4, sub]) if (el) el.classList.add('inhead');
   inspScroll.scrollTop = 0;
   wireDispatchLog(inspBody, null);
@@ -3096,7 +3096,7 @@ function countPoints(v) {
   return n;
 }
 function fieldText(k, v) {
-  if (v == null || v === '') return '—';
+  if (v == null || v === '') return '-';
   if (GEOM_KEYS.has(k) || (Array.isArray(v) && v.length > 12)) {
     const pts = countPoints(v);
     if (pts) return pts.toLocaleString() + ' points';
@@ -3166,7 +3166,7 @@ function advancedView(m, g) {
   const src = m.src || m.source || SOURCE_DEFAULT[g] || null;
   const idRows = [];
   if (src) idRows.push(['source', String(src)]);
-  idRows.push(['kind', String(m.kind || '—'), 'map group: ' + g]);
+  idRows.push(['kind', String(m.kind || '-'), 'map group: ' + g]);
   for (const [k, v] of Object.entries(m)) {
     if (ID_KEYS.test(k) && v != null && typeof v !== 'object') idRows.push([k, String(v)]);
   }
@@ -3183,8 +3183,8 @@ function advancedView(m, g) {
   if (rest.length) table(section('Every other field'), rest, true);
   // The record as JSON, copyable and downloadable in full.
   const js = section('Record JSON',
-    'This is the record as CommuteScout publishes it, after normalising the agency feed. ' +
-    'The agency\'s original payload is not kept in the browser.' +
+    'CommuteScout converts the agency data to this format before publishing it. ' +
+    'Your browser doesn’t keep the original agency data.' +
     (g.startsWith('inc_') && m.log_n ? ' For CHP incidents the dispatch log, in Basic, is the closest raw source.' : ''));
   const bar = document.createElement('div');
   bar.className = 'advbar';
@@ -3713,7 +3713,7 @@ function wireAddress(inputId, valId, suggId, withMyLocation, onPick) {
       if (api.onPick) api.onPick({ name: 'My location', lat: pos.coords.latitude, lon: pos.coords.longitude });
     }, () => {
       val.className = 'val err';
-      val.textContent = 'Location was blocked - type an address instead.';
+      val.textContent = 'Location blocked. Enter an address.';
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 });
   }
   const ICON = { home: '\u2302', work: '\u2692', saved: '\u2605', recent: '\u23F1' };
@@ -3821,7 +3821,7 @@ function wireAddress(inputId, valId, suggId, withMyLocation, onPick) {
       const cands = data.candidates || [];
       if (!cands.length) {
         val.className = 'val err';
-        val.textContent = "Couldn't find that place - try adding a city.";
+        val.textContent = "Couldn't find that place. Try adding a city.";
         return;
       }
       if (cands.length === 1) { pick(cands[0]); return; }
@@ -3834,7 +3834,7 @@ function wireAddress(inputId, valId, suggId, withMyLocation, onPick) {
       val.append(sel);
     } catch (e) {
       if (mine !== vseq) return;
-      val.className = 'val err'; val.textContent = 'Address check failed - try again.';
+      val.className = 'val err'; val.textContent = 'Couldn’t check the address. Try again.';
     }
   }
   input.addEventListener('change', () => setTimeout(validate, 200));
@@ -4267,7 +4267,7 @@ async function planWith(points, a, b) {
     const routes = await anyDirections(points);
     if (mine !== planSeq) return;
     if (!routes || !routes.length) {
-      dirStatus.textContent = 'No route came back. The route servers may be busy, or the points are not ' +
+      dirStatus.textContent = 'Couldn’t find a route. The servers may be busy, or the stops may not be ' +
         'connected by road. Try again in a moment.';
       return;
     }
@@ -4375,7 +4375,7 @@ function routeAvoid() {
 function paintOptCount() {
   const n = routeAvoid().length + (routeBy() === 'fastest' ? 0 : 1);
   const el = document.getElementById('optcount');
-  el.textContent = n ? ' · ' + n : '';
+  el.textContent = n ? ' ' + n : '';
   el.hidden = !n;
   optsBtn.setAttribute('aria-label', 'Route options' + (n ? ', ' + n + ' changed' : ''));
 }
@@ -4656,7 +4656,7 @@ map.on('popupopen', (e) => {
       msgEl.className = 'note';
       if (r.error === 'signin') msgEl.textContent = 'Sign in from the Watch tool to vote.';
       else if (r.error) msgEl.textContent = r.error;
-      else msgEl.textContent = r.hidden ? 'Thanks. Enough people said it is gone; it is off the map.' : 'Thanks, noted.';
+      else msgEl.textContent = r.hidden ? 'Enough people reported it gone, so we took it off the map.' : 'Thanks, noted.';
       row.after(msgEl);
       if (r.error) row.querySelectorAll('button').forEach((x) => { x.disabled = false; });
     });
@@ -4933,7 +4933,7 @@ function showRoute(route, others, a, b) {
   const ol = document.getElementById('steps');
   ol.innerHTML = '';
   document.getElementById('stepssummary').textContent =
-    'Turn by turn · ' + route.steps.length + ' steps';
+    'Turn by turn, ' + route.steps.length + ' steps';
   route.steps.forEach(s => {
     const li = document.createElement('li');
     li.textContent = s.text + ' ';
@@ -5004,12 +5004,12 @@ function departNote(m, g, dep) {
       : 'Expected still in place when you leave (no scheduled end)'];
   }
   if (g && g.startsWith('inc_')) {
-    return ['gone', 'Live now; most incidents clear within the hour'];
+    return ['gone', 'Active now. Most incidents clear within the hour.'];
   }
   if (g === 'chain') {
-    return ['active', 'Chain status changes with weather; check before leaving'];
+    return ['active', 'Chain rules change with the weather. Check before you leave.'];
   }
-  if (g === 'fire_pt') return ['active', 'Ongoing fire; check again before leaving'];
+  if (g === 'fire_pt') return ['active', 'Active fire. Check again before you leave.'];
   return [null, null];
 }
 
@@ -5411,7 +5411,7 @@ function renderPlaces() {
   // listed twice.
   const trips = Trips.load();
   const rows = trips.map((t) => ({ at: t.at || 0, title: tripTitle(t),
-    meta: [whenTxt(t.at), t.mins ? minsTxt(t.mins) : null].filter(Boolean).join(' · '),
+    meta: [whenTxt(t.at), t.mins ? minsTxt(t.mins) : null].filter(Boolean).join(', '),
     label: 'Plan ' + tripTitle(t) + ' again',
     go: () => replanTrip(t) }));
   for (const c of p.recents) {
@@ -5495,7 +5495,7 @@ function paintDirEntry() {
   if (plannedRoute) {
     const r = plannedRoute.route;
     title.textContent = 'Back to your route';
-    sub.textContent = placeLabel(plannedRoute.fromC) + ' to ' + placeLabel(plannedRoute.toC) + ' \u00b7 ' +
+    sub.textContent = placeLabel(plannedRoute.fromC) + ' to ' + placeLabel(plannedRoute.toC) + ', ' +
       minsTxt(plannedRoute.trafficMins || Math.round(r.duration / 60));
   } else if (fromF.input.value.trim() || toF.input.value.trim()) {
     title.textContent = 'Back to directions';
@@ -5581,7 +5581,7 @@ function refreshPlacesLive() {
   if (!rows.length) {
     list.innerHTML = '<p class="panenote">' + (liveLoaded()
       ? 'Nothing live in view for the layers you have on. Zoom out or switch on more layers.'
-      : 'Loading what is on the map&hellip;') + '</p>';
+      : 'Loading nearby reports&hellip;') + '</p>';
     return;
   }
   rows.forEach((r) => { r.d = map.distance(c, [r.it.m.lat, r.it.m.lon]); });
@@ -5740,7 +5740,7 @@ function buildRouteStrip(latlngs, along) {
       const row = alertRow(h.m, h.g);
       title = String(row.title).slice(0, 120);
       const [, when] = dep ? departNote(h.m, h.g, dep) : [null, null];
-      meta = [row.sub, when].filter(Boolean).join(' · ');
+      meta = [row.sub, when].filter(Boolean).join(', ');
       mark = kindIcon(h.g, 'sm');
       b.setAttribute('aria-label', kindName(h.g) + ': ' + title + ', at ' + csUnits.fmt(h.km, 1));
     }
@@ -5861,7 +5861,7 @@ function paintLivePill() {
   const el = document.getElementById('liveage');
   if (!snapPublished) { el.textContent = 'Live'; return; }
   const s = Math.max(0, Math.round((Date.now() - snapPublished) / 1000));
-  el.textContent = 'Live · updated ' + (s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min'
+  el.textContent = 'Live, updated ' + (s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min'
     : Math.round(s / 3600) + ' h') + ' ago';
   document.getElementById('livepill').classList.toggle('stale', s > 15 * 60);
 }
@@ -6182,7 +6182,7 @@ function renderPalette() {
   if (!palCmds.length) {
     const none = document.createElement('p');
     none.className = 'cpalnone';
-    none.textContent = 'No command matches. Type at least two letters to search places.';
+    none.textContent = 'No matching command. Type at least two letters to find a place.';
     cpalList.append(none);
   }
   markPalette();

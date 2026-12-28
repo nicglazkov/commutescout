@@ -24,7 +24,7 @@ export async function initWatch(opts) {
     pendingCenter = null;
     redraw();
     map.setView(center, Math.max(map.getZoom(), 10));
-    msg('createmsg', 'Center placed. Set the radius, name it, and create the watch.', 'ok');
+    msg('createmsg', 'Center set. Choose a radius, name the area and save it.', 'ok');
   }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[<>&"]/g,
@@ -331,8 +331,8 @@ export async function initWatch(opts) {
   const HINTS = {
     circle: 'Click the map to place the center, then set the radius.',
     polygon: 'Tap the map to add corners (3-' + MAX_PTS + '). Drag a corner to move it, '
-      + 'tap it to remove it, tap a faint dot between corners to add one there.',
-    route: 'Type a start and a destination, or tap the map to drop them. '
+      + 'or tap it to remove it. Tap a faint dot to add a corner.',
+    route: 'Enter a start and destination or tap the map to set them. '
       + 'Add stops in between, up to ' + MAX_STOPS + ' in all.',
   };
 
@@ -399,7 +399,7 @@ export async function initWatch(opts) {
     if (!active()) return;
     const p = [e.latlng.lat, e.latlng.lng];
     if (!insideCoverage(p[0], p[1])) {
-      msg('createmsg', 'Watches stay inside a covered state (offshore California is fine).', 'err');
+      msg('createmsg', 'Keep the area inside a covered state. Offshore California is OK.', 'err');
       return;
     }
     msg('createmsg', '');
@@ -505,7 +505,7 @@ export async function initWatch(opts) {
     const res = await fetch('/api/geocode?q=' + encodeURIComponent(q));
     if (!res.ok) throw new Error('address lookup failed');
     const c = ((await res.json()).candidates || [])[0];
-    if (!c) throw new Error('Could not find “' + q + '”. Try a fuller address.');
+    if (!c) throw new Error('Could not find “' + q + '”. Try a more complete address.');
     return c;
   }
 
@@ -649,7 +649,7 @@ export async function initWatch(opts) {
     if (routePts) {
       const over = capKm && routeKm > capKm;
       el.textContent = fmt(routeKm, 0) + ' through ' + filledStops().length + ' stops'
-        + (capKm ? ' · the limit is ' + fmt(capKm, 0) : '') + (over ? '. Remove a stop or move one closer.' : '');
+        + (capKm ? ', limit ' + fmt(capKm, 0) : '') + (over ? '. Remove a stop or move one closer.' : '');
       el.classList.toggle('over', !!over);
     } else {
       el.textContent = 'Up to ' + MAX_STOPS + ' stops, start and end included'
@@ -1173,12 +1173,12 @@ export async function initWatch(opts) {
       const where = document.createElement('p');
       where.className = 'hint wadv-where';
       where.textContent = !getShape()
-        ? 'Draw the area to see the exact types its sources report. Until then these are the report types every area has.'
+        ? 'These report types are available everywhere. Draw your area to see the full list for that location.'
         : state === 'loading' ? 'Checking which sources cover this area…'
           : opts && opts.states.length
-            ? 'This area is in ' + listJoin(opts.states) + '. You get alerts for every ticked type; open a type to pick the exact words its source uses.'
-            : opts ? 'No state road feed covers this area yet; weather alerts and wildfires still do.'
-              : 'Could not load this area’s sources. Showing the report types every area has.';
+            ? 'This area is in ' + listJoin(opts.states) + '. You’ll get alerts for each type you check. Open a type to choose the exact terms used by the source.'
+            : opts ? 'This area has weather alerts and wildfire reports but no state road feed yet.'
+              : 'Couldn’t load local sources. Showing report types available everywhere.';
       body.append(where);
       const kinds = checkedKinds();
       if (!kinds.length) {
@@ -1657,10 +1657,10 @@ export async function initWatch(opts) {
       meta.textContent = (w.type === 'circle'
         ? fmt(w.radius_km) + ' circle'
         : w.type === 'route'
-          ? fmt(w.length_km || 0, 0) + ' route, ' + nStops + ' stops · '
+          ? fmt(w.length_km || 0, 0) + ' route, ' + nStops + ' stops, '
             + fmt(w.buffer_km || 3, 1) + ' either side'
           : 'Polygon') +
-        ' · ' + (chans.length ? chans.join(' and ') : 'no delivery');
+        ', ' + (chans.length ? chans.join(' and ') : 'no delivery');
       const kindsRow = document.createElement('div');
       kindsRow.className = 'wkinds';
       for (const k of (w.kinds || [])) kindsRow.append(kindChip(w, k));
@@ -1757,7 +1757,7 @@ export async function initWatch(opts) {
     return w.type === 'circle'
       ? fmt(w.radius_km) + ' circle'
       : w.type === 'route'
-        ? fmt(w.length_km || 0, 0) + ' route · ' + nStops + ' stops · '
+        ? fmt(w.length_km || 0, 0) + ' route, ' + nStops + ' stops, '
           + fmt(w.buffer_km || 3, 1) + ' either side'
         : 'Drawn area';
   }
@@ -1885,7 +1885,7 @@ export async function initWatch(opts) {
       status.innerHTML = '<i class="d-dot off"></i>Paused: no alerts are sent for this area.';
     }
     if (!data) {
-      if (!paused) status.innerHTML = '<i class="d-dot wait"></i>Checking what is live inside…';
+      if (!paused) status.innerHTML = '<i class="d-dot wait"></i>Checking for reports…';
       body.innerHTML = '<div class="d-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
       return;
     }
@@ -1894,7 +1894,7 @@ export async function initWatch(opts) {
       body.innerHTML = '';
       const p = document.createElement('p');
       p.className = 'd-empty';
-      p.textContent = 'Could not load what is live here: ' + data.error;
+      p.textContent = 'Couldn’t load current reports: ' + data.error;
       const retry = document.createElement('button');
       retry.type = 'button'; retry.className = 'ghost'; retry.textContent = 'Try again';
       retry.addEventListener('click', () => selectWatch(w, { fit: false }));
@@ -1906,7 +1906,7 @@ export async function initWatch(opts) {
       status.innerHTML = '<i class="d-dot' + (items.length ? '' : ' quiet') + '"></i>';
       const b = document.createElement('b');
       b.textContent = items.length ? items.length + ' live inside' : 'Quiet right now';
-      status.append(b, document.createTextNode(' · checked ' + clockOf(data.checked_at)));
+      status.append(b, document.createTextNode(', checked ' + clockOf(data.checked_at)));
     }
 
     const top = document.createElement('div');
@@ -1930,7 +1930,7 @@ export async function initWatch(opts) {
       e.className = 'd-quiet';
       e.innerHTML = '<span class="d-quiet-ico" aria-hidden="true"></span>';
       const t = document.createElement('p');
-      t.innerHTML = '<b>Nothing live inside this area.</b>';
+      t.innerHTML = '<b>No current reports in this area.</b>';
       const s = document.createElement('p');
       s.textContent = 'You get an alert when something you watch for shows up here. '
         + 'Areas are checked about every 5 minutes.';
@@ -1966,7 +1966,7 @@ export async function initWatch(opts) {
         const t = document.createElement('b');
         t.textContent = it.title || 'Reported event';
         const sub = document.createElement('p');
-        sub.textContent = [it.body, it.meta].filter(Boolean).join(' · ');
+        sub.textContent = [it.body, it.meta].filter(Boolean).join(', ');
         txt.append(t, sub);
         li.append(at, txt);
         if (it.lat != null && it.lon != null) {
@@ -2255,7 +2255,7 @@ export async function initWatch(opts) {
             + 'choose "Add to Home Screen", then open CommuteScout from your '
             + 'Home Screen and tap this button again.', 'err');
         } else {
-          msg('devmsg', 'This browser does not support push notifications.', 'err');
+          msg('devmsg', 'This browser doesn’t support push notifications.', 'err');
         }
         return;
       }
@@ -2265,7 +2265,7 @@ export async function initWatch(opts) {
       }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
-        msg('devmsg', 'Notifications were not allowed.', 'err'); return;
+        msg('devmsg', 'Notifications are blocked.', 'err'); return;
       }
       const reg = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;

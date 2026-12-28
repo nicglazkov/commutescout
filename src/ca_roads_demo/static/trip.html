@@ -109,7 +109,7 @@ details summary { cursor:pointer; font-weight:600; font-size:.9rem }
   <div class="sub" id="sub"></div>
   <div id="tmap"></div>
   <div class="card">
-    <h2>Right now along this route</h2>
+    <h2>Along this route now</h2>
     <div id="conds"><div class="sub">Checking live conditions&hellip;</div></div>
   </div>
   <div class="card">
@@ -118,12 +118,12 @@ details summary { cursor:pointer; font-weight:600; font-size:.9rem }
       <ol class="steps" id="steps" style="margin-top:10px"></ol>
     </details>
   </div>
-  <a class="cta" href="/map">Check this route live on CommuteScout</a>
+  <a class="cta" href="/map">Check live route on CommuteScout</a>
   <div class="fine">
-    Shared route snapshot; conditions shown are live at the time you
-    open this page. Informational only - verify with 511 or
+    The route is a saved copy. Conditions are current when you open this page. For information only.
+    Check 511 or
     quickmap.dot.ca.gov before you drive.
-    <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> ·
+    <a href="/privacy">Privacy</a> / <a href="/terms">Terms</a> /
     <a href="https://github.com/nicglazkov/commutescout" target="_blank" rel="noopener">GitHub</a>
   </div>
 </main>
@@ -157,8 +157,8 @@ const pts = decodePolyline(TRIP.polyline);
 document.getElementById('head').textContent =
   TRIP.from_name + ' → ' + TRIP.to_name;
 document.getElementById('sub').textContent =
-  Math.round(TRIP.miles) + ' mi · ~' + TRIP.minutes + ' min' +
-  (TRIP.via ? ' · via ' + TRIP.via : '');
+  Math.round(TRIP.miles) + ' mi, ~' + TRIP.minutes + ' min' +
+  (TRIP.via ? ' via ' + TRIP.via : '');
 
 const map = L.map('tmap');
 csBaseLayer(CS_BASEMAP_DEFAULT).addTo(map);
@@ -174,7 +174,7 @@ map.fitBounds(line.getBounds().pad(0.2));
 
 const steps = TRIP.steps || [];
 document.getElementById('stepsum').textContent =
-  'Turn-by-turn directions · ' + steps.length + ' steps';
+  'Turn-by-turn directions, ' + steps.length + ' steps';
 for (const s of steps) {
   const li = document.createElement('li');
   li.textContent = s.text + (s.miles >= 0.2
@@ -237,7 +237,7 @@ function nearRoute(lat, lon, km) {
       out.append(more);
     }
   } catch (e) {
-    out.innerHTML = '<div class="cond">Live conditions unavailable right now.</div>';
+    out.innerHTML = '<div class="cond">Live conditions are unavailable.</div>';
   }
 })();
 </script>

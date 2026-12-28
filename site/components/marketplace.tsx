@@ -112,7 +112,7 @@ export function Marketplace() {
   if (failed) {
     return (
       <p role="status" className="mt-10 rounded-[var(--cs-radius-lg)] border border-cs-line bg-cs-surface p-6 text-sm text-cs-ink-2">
-        The marketplace could not be loaded right now. Try again in a minute.
+        We couldn’t load the marketplace. Try again in a minute.
       </p>
     );
   }
@@ -276,7 +276,7 @@ export function Marketplace() {
           <div className="mt-4 flex flex-col gap-10">
             {results.length === 0 ? (
               <div className="rounded-[var(--cs-radius-lg)] border border-dashed border-cs-line-strong p-8 text-center">
-                <p className="font-medium text-cs-ink">No plugin matches these filters.</p>
+                <p className="font-medium text-cs-ink">No plugins match these filters.</p>
                 <button type="button" onClick={clearAll} className="mt-3 text-sm font-medium text-cs-accent hover:underline">
                   Clear filters
                 </button>
@@ -302,7 +302,7 @@ export function Marketplace() {
                       <p className="mb-4 flex gap-3 rounded-[var(--cs-radius-md)] border border-cs-line bg-cs-surface p-4 text-sm leading-relaxed text-cs-ink-2">
                         <span aria-hidden className="mk-t-dot w-1 shrink-0 rounded-full" />
                         <span>
-                          <strong className="font-semibold text-cs-ink">Before you install one. </strong>
+                          <strong className="font-semibold text-cs-ink">Before you install </strong>
                           {UNREVIEWED_NOTE}
                         </span>
                       </p>
@@ -327,10 +327,10 @@ export function Marketplace() {
           {/* Invite */}
           <div className="mt-12 flex flex-col gap-3 rounded-[var(--cs-radius-lg)] border border-dashed border-cs-line-strong p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-semibold text-cs-ink">Run a feed people could use?</p>
+              <p className="font-semibold text-cs-ink">List your plugin</p>
               <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-cs-ink-2">
-                Any plugin that passes the conformance check can be listed. Approval adds a review: the operator is known and the feed
-                passed it.
+                You can list any plugin that passes the conformance check. For approval, CommuteScout
+                also checks who runs the plugin and reviews the feed.
               </p>
             </div>
             <Link href="/plugins" prefetch={false} className="cs-link inline-flex min-h-6 shrink-0 items-center text-sm">

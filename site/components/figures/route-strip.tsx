@@ -66,14 +66,14 @@ export default function RouteStrip({ n = 4 }: { n?: number | string }) {
   return (
     <FigureFrame
       n={n}
-      title="One plan_trip answer"
+      title="A plan_trip example"
       className="csf-route"
       hint={<PointerHint fine="Hover or focus an item to find it on the strip" coarse="Tap an item to find it on the strip" />}
-      readout={it ? `mile ${it.mile.toFixed(1)} · ${KIND_LABEL[it.kind].toLowerCase()}` : `${TOTAL} mi · ${ITEMS.length} live items on the line`}
+      readout={it ? `mile ${it.mile.toFixed(1)}, ${KIND_LABEL[it.kind].toLowerCase()}` : `${TOTAL} mi, ${ITEMS.length} live reports`}
       caption={
         <>
-          Every live report on the route gets a <b>mile</b> from the start, so the answer reads in driving order. It also has
-          three drive times and the forecast for when you arrive. A sample winter trip.
+          In this sample winter trip, each report shows the <b>mile</b> from the start. Reports appear in
+          driving order, along with three drive times and the forecast for when you arrive.
         </>
       }
     >

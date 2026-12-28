@@ -28,14 +28,14 @@ import { AGENCY_FEED_COUNT, STATE_COUNT } from "@/lib/stats";
 export const metadata: Metadata = {
   title: "MCP Server - CommuteScout",
   description:
-    "Connect Claude or any MCP client to CommuteScout: plan any US drive, find the best time to leave, and read live road data, weather and history.",
+    "Connect Claude or any MCP client to CommuteScout. Plan a drive anywhere in the US, find the best time to leave and check live road data, weather and history.",
   alternates: {
     canonical: "https://commutescout.com/mcp",
   },
   openGraph: {
     title: "MCP Server - CommuteScout",
     description:
-      "Connect Claude or any MCP client to CommuteScout: plan any US drive, find the best time to leave, and read live road data, weather and history.",
+      "Connect Claude or any MCP client to CommuteScout. Plan a drive anywhere in the US, find the best time to leave and check live road data, weather and history.",
     url: "https://commutescout.com/mcp",
     images: ["/static/shots/og.png"],
   },
@@ -54,7 +54,7 @@ const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
 
 const GROUPS: { title: string; blurb: string; tools: string[] }[] = [
   {
-    title: "Trips, anywhere in the US",
+    title: "Trips across the US",
     blurb: "Pass \"home\", \"work\" or a saved place's name as any origin or destination. Leave the origin out to start from Home.",
     tools: ["plan_trip", "best_time_to_go", "find_place", "get_my_places"],
   },
@@ -115,8 +115,8 @@ export default function McpPage() {
       title="MCP Server"
       dek={
         <>
-          Give Claude, Cursor or any MCP client live road data in 37 states. Plan a drive, find the
-          best time to leave, or check what is on the road right now.
+          Use Claude, Cursor or any MCP client to check live road conditions in 37 states, plan a drive
+          or find the best time to leave.
         </>
       }
       actions={
@@ -147,7 +147,7 @@ export default function McpPage() {
     >
       <Section id="how" title="How it works">
         <div className="dx-prose dx-lead">
-          <p>You ask a question. Your assistant calls a tool, and CommuteScout answers from live agency data.</p>
+          <p>When you ask about a drive, your assistant calls a CommuteScout tool to check live agency data.</p>
         </div>
         <DocFigure name="mcp-call" />
         <DocFigure name="route-strip" n={2} />
@@ -198,10 +198,9 @@ export default function McpPage() {
       <Section id="saved-places" title="Saved places">
         <div className="dx-prose dx-lead">
           <p>
-            Save Home, Work and any other place you like, such as the gym, school or a friend&apos;s place, on
-            the map or in the app. With your key connected, your assistant can use those names in every trip
-            tool: &ldquo;from home to the gym&rdquo; just works, and a trip with no starting point begins at
-            Home. Your places are only read for your own account.
+            Save Home, Work and other places on the map or in the app. Once you connect your key, you can
+            say &ldquo;from home to the gym&rdquo; in any trip tool. If you leave out the starting point,
+            the trip starts at Home. Only your account can use your saved places.
           </p>
         </div>
         <ul className="dx-places" aria-label="Examples of saved places">
@@ -273,7 +272,7 @@ export default function McpPage() {
         ))}
         <h3 className="dx-mt-36">Prompts</h3>
         <p className="dx-small dx-mt-8 dx-measure">
-          Clients that show MCP prompts offer these as one-click starting points.
+          If your client supports MCP prompts, you can start with one click.
         </p>
         <div className="dx-tbox">
           <table className="dx-table dx-table--stack">
@@ -337,11 +336,11 @@ export default function McpPage() {
         </div>
         <div className="dx-prose dx-mt-20">
           <p>
-            Not running an MCP client? Every tool is also a plain HTTP GET. See the{" "}
+            You can also call each tool with an HTTP GET request. See the{" "}
             <Link href="/developers" prefetch={false} className="dx-link">
               REST API
             </Link>
-            . The full reference also lives in{" "}
+            . You can also find the full reference in{" "}
             <a href="https://github.com/nicglazkov/commutescout/blob/main/docs/mcp.md" className="dx-link">
               docs/mcp.md
             </a>{" "}

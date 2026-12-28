@@ -70,12 +70,13 @@ export default function McpCall({ n = 7 }: { n?: number | string }) {
   return (
     <FigureFrame
       n={n}
-      title="One question, one tool call"
+      title="How trip requests work"
       className="csf-mcp"
       caption={
         <>
-          Your assistant turns the question into one <code>plan_trip</code> call. CommuteScout reads the live sources and sends back
-          the data with a plain-language <code>summary</code>, which the assistant answers from.
+          Your assistant calls <code>plan_trip</code> once. CommuteScout checks live sources and returns
+          the data with a plain-language <code>summary</code>. Your assistant uses that summary to
+          answer.
         </>
       }
     >
@@ -98,8 +99,8 @@ export default function McpCall({ n = 7 }: { n?: number | string }) {
             <i />
           </span>
           <p className="mx-bubble mx-a" data-step={13}>
-            About 1 h 4 min, 11 of it traffic. A crash at mile 12, a lane closed for plowing at 25, and chains required from mile
-            31. Snow showers when you arrive.
+            About 1 h 4 min, including 11 min in traffic. There’s a crash at mile 12 and a lane closed
+            for plowing at mile 25. You’ll need chains from mile 31. Expect snow showers when you arrive.
             <small>from summary</small>
           </p>
         </div>

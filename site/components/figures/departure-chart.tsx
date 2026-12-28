@@ -85,10 +85,10 @@ export default function DepartureChart({ n = 5 }: { n?: number | string }) {
   return (
     <FigureFrame
       n={n}
-      title="Sixteen departures, one best time"
+      title="Compare 16 departure times"
       className="csf-depart"
       hint={<PointerHint fine="Hover, or focus the chart and use the arrow keys" coarse="Tap a departure to read it" />}
-      readout={r ? describe(r) : `Best ${clock(best.h)} · ${best.min} min · ${fastest.min} min at ${clock(fastest.h)} skipped for snow`}
+      readout={r ? describe(r) : `Best at ${clock(best.h)}, ${best.min} min. Skipped ${fastest.min} min at ${clock(fastest.h)} for snow`}
       legend={
         <ul className="csf-keys">
           <li className="csf-key">
@@ -107,7 +107,7 @@ export default function DepartureChart({ n = 5 }: { n?: number | string }) {
             <svg className="dc-key-wx" viewBox="-8 -8 16 16" aria-hidden="true">
               <Wx kind="snow" x={0} y={0} />
             </svg>
-            Snow, ice or sleet forecast: never picked as best
+            Skips hours with snow, ice or sleet forecast
           </li>
         </ul>
       }

@@ -8,18 +8,19 @@ import { useInView, useReducedMotion } from "./hooks";
 // One watch area on one map, checked three times. Rules from src/ca_roads_demo/watch.py:
 // - the first check of a watch only records what is there (first_run), it never alerts
 // - later checks alert once per new matching event; an id already seen stays quiet
-// - only incidents, closures, chain controls and fires alert (WATCH_KINDS); signs, cameras and
-//   weather never do
-// - "inside" means the event's point is inside the drawn shape (watch_matches)
+// - WATCH_KINDS includes incidents, closures, chain controls, wildfires and weather alerts.
+//   Road signs and cameras never trigger alerts.
+// - watch_matches checks event locations against the drawn shape. If weather is selected,
+//   _weather_events checks National Weather Service alerts at points across the watch area.
 // - push is on and email off by default
 // Calm autoplay through the three checks, no controls. Reduced motion and no JS show check 2,
 // the one that sends an alert.
 
 type Step = 1 | 2 | 3;
 const CHECKS = [
-  { n: 1 as Step, at: "First check", note: "Records what is already there. Nothing is sent." },
+  { n: 1 as Step, at: "First check", note: "Existing reports are saved. No alert." },
   { n: 2 as Step, at: "A few minutes later", note: "A new crash inside the area. One alert." },
-  { n: 3 as Step, at: "Next check", note: "Nothing new. Nothing is sent." },
+  { n: 3 as Step, at: "Next check", note: "No new reports. No alert." },
 ];
 
 // smooth closed shape through points (Catmull-Rom)
@@ -76,7 +77,7 @@ export default function WatchChecks({ n = 3 }: { n?: number | string }) {
   return (
     <FigureFrame
       n={n}
-      title="A watch area, checked over time"
+      title="When you get an alert"
       className="csf-watch"
       legend={
         <ul className="csf-keys">
@@ -88,9 +89,9 @@ export default function WatchChecks({ n = 3 }: { n?: number | string }) {
       }
       caption={
         <>
-          The first check only records what is already there, so a new watch never sends old news. After that you get one alert
-          for each <b>new</b> crash, closure, chain control or wildfire inside your area. Anything outside, and signs, cameras
-          and weather, never alert.
+          The first check records existing reports without sending an alert. After that, you get one alert
+          for each <b>new</b> report in your area that matches your choices. You can choose incidents,
+          closures, chain controls, wildfires and weather alerts. Road signs and cameras never trigger alerts.
         </>
       }
     >

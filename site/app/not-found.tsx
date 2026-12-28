@@ -31,9 +31,9 @@ export default function NotFound() {
             <span className="text-[clamp(5.5rem,13vw,9.5rem)] font-medium tracking-[-0.07em] text-cs-accent">404</span>
             <span aria-hidden className="cs-eyebrow">Not found</span>
           </p>
-          <h1 className="cs-display mt-6">This page isn&rsquo;t here</h1>
+          <h1 className="cs-display mt-6">Page not found</h1>
           <p className="cs-lede mt-6 max-w-[30rem]">
-            The link may be old or mistyped. These are good places to pick up from.
+            The link may be out of date. Check the address or try one of these pages.
           </p>
         </div>
         <div className="lg:col-span-5 lg:col-start-8">

@@ -29,12 +29,12 @@ import {
 export const metadata: Metadata = {
   title: "Get the app - CommuteScout",
   description:
-    "CommuteScout Drive for iPhone and Android: turn-by-turn navigation with live road alerts from every state's DOT feeds, spoken ahead of time, and reports from the road.",
+    "CommuteScout Drive for iPhone and Android gives turn-by-turn directions across the US. Hear about problems ahead from live DOT feeds in 37 states and reports from the road.",
   alternates: { canonical: "https://commutescout.com/app" },
   openGraph: {
     title: "Get the app - CommuteScout",
     description:
-      "CommuteScout Drive for iPhone and Android: turn-by-turn navigation with live road alerts from every state's DOT feeds, spoken ahead of time, and reports from the road.",
+      "CommuteScout Drive for iPhone and Android gives turn-by-turn directions across the US. Hear about problems ahead from live DOT feeds in 37 states and reports from the road.",
     url: "https://commutescout.com/app",
     images: ["/static/shots/og.png"],
   },
@@ -45,17 +45,17 @@ const features = [
   {
     icon: Navigation,
     title: "Turn-by-turn navigation",
-    body: "Routes around closures and lane restrictions, with alternate routes to pick from before you start. Shows the speed limit and keeps the screen on.",
+    body: "Before you start, choose from routes that avoid closures and lane restrictions. The app shows the speed limit and keeps the screen on.",
   },
   {
     icon: Volume2,
     title: "Spoken alerts",
-    body: "Incidents, closures, chain controls and reports on your route are read out before you reach them. You set how far ahead for each kind.",
+    body: "Hear about incidents, closures, chain controls and reports before you reach them. Choose how far ahead you want to hear each kind of alert.",
   },
   {
     icon: Megaphone,
     title: "Reports",
-    body: "Tap to report police, a crash, a hazard or a closure. Your report shows on the map on this site and in the apps.",
+    body: "Tap to report police, a crash, a hazard or a closure. Your report appears on the web map and in the apps.",
   },
   {
     icon: Puzzle,
@@ -65,7 +65,7 @@ const features = [
   {
     icon: UserRound,
     title: "One account",
-    body: "Sign in with Google or Apple. Your watch areas, saved places and plugins are the same on the web and the phone.",
+    body: "Sign in with Google or Apple. Your watch areas, saved places and plugins sync across the web and your phone.",
   },
   {
     icon: Bell,
@@ -94,7 +94,7 @@ const gallery = [
   {
     src: "/shots/app/ios-alert.webp",
     alt: "iPhone: a hazard reported on the route, shown in an alert strip with how far ahead it is",
-    caption: "A reported hazard ahead, with its distance.",
+    caption: "How far you are from a reported hazard.",
   },
   {
     src: "/shots/app/ios-map.webp",
@@ -152,8 +152,8 @@ const INSTALL: Record<Platform, { name: string; sub: string; Glyph: typeof Apple
           </>
         ),
       },
-      { icon: ShieldCheck, text: <>Open the file and allow installing from that source when asked.</> },
-      { icon: RefreshCw, text: <>New versions appear on the same page. Install them over the old one.</> },
+      { icon: ShieldCheck, text: <>Open the APK. When prompted, allow installs from that source.</> },
+      { icon: RefreshCw, text: <>To update, download the new APK from the same page and install it over the old one.</> },
     ],
     note: null,
   },
@@ -227,9 +227,9 @@ export default function AppPage() {
               android={<InstallButton platform="android" tone="band" />}
             />
             <p className="cs-rise mt-5 max-w-[36rem] text-sm text-cs-band-ink-2 [animation-delay:240ms]">
-              Open this page on your phone to install. Steps for each phone are{" "}
+              Open this page on your phone and follow the{" "}
               <a href="#install" className="text-cs-band-ink underline decoration-cs-band-line underline-offset-4 hover:decoration-cs-band-ink">
-                just below
+                install steps
               </a>
               .
             </p>
@@ -262,7 +262,7 @@ export default function AppPage() {
           <div className="max-w-[40rem]">
             <p className="cs-eyebrow">Install</p>
             <h2 id="install-title" className="cs-h2 mt-3">
-              Three steps on either phone
+              Install in three steps
             </h2>
           </div>
           <PlatformPair
@@ -276,7 +276,7 @@ export default function AppPage() {
             <a href={APP_REPO} className="cs-link">
               github.com/nicglazkov/commutescout-app
             </a>
-            . Your location stays on the phone, except what a route or a report needs. Details are
+            . Your location stays on your phone unless it&rsquo;s needed for a route or report. Details are
             in the{" "}
             <Link href="/privacy" prefetch={false} className="cs-link">
               Privacy Policy

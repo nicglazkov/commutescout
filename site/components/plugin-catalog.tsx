@@ -33,7 +33,7 @@ export function PluginCatalog() {
   if (failed) {
     body = (
       <p className="dx-catalog-note">
-        The catalog could not be loaded right now. It is also served as JSON at{" "}
+        We couldn’t load the catalog. You can also get the JSON file at{" "}
         <code className="dx-ic">/api/flare/sources</code>.
       </p>
     );
@@ -42,8 +42,7 @@ export function PluginCatalog() {
   } else if (sources.length === 0) {
     body = (
       <p className="dx-catalog-note">
-        No public plugin is listed yet. CommuteScout&apos;s own community reports are the first source; yours
-        can be next.
+        No public plugins are listed yet. CommuteScout&apos;s community reports are the first source.
       </p>
     );
   } else {
@@ -67,7 +66,7 @@ export function PluginCatalog() {
                   s.ok === false ? "not answering" : null,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </p>
             </div>
             <code className="dx-catalog-id">{s.id}</code>

@@ -5,12 +5,12 @@ import { Marketplace } from "@/components/marketplace";
 export const metadata: Metadata = {
   title: "Plugin marketplace - CommuteScout",
   description:
-    "Browse the plugins that add alerts to the CommuteScout map and apps: what each one shows, where it covers, who runs it, and whether it is reviewed. All free.",
+    "Find free alert plugins for the CommuteScout map and apps. See what each covers, who runs it and whether CommuteScout has reviewed it.",
   alternates: { canonical: "https://commutescout.com/marketplace" },
   openGraph: {
     title: "Plugin marketplace - CommuteScout",
     description:
-      "Browse the plugins that add alerts to the CommuteScout map and apps: what each one shows, where it covers, who runs it, and whether it is reviewed. All free.",
+      "Find free alert plugins for the CommuteScout map and apps. See what each covers, who runs it and whether CommuteScout has reviewed it.",
     url: "https://commutescout.com/marketplace",
     images: ["/static/shots/og.png"],
   },
@@ -28,8 +28,8 @@ export default function MarketplacePage() {
         </div>
         <div className="cs-rise [animation-delay:120ms] lg:col-span-5">
           <p className="text-[1.0625rem] leading-relaxed text-cs-ink-2">
-            Plugins add alerts to the map and the apps. All of them are free. Approved plugins are
-            reviewed by CommuteScout. The rest are public and marked as not reviewed.
+            All plugins are free and add alerts to the map and apps. An Approved label means CommuteScout reviewed the plugin. Other public plugins are marked as
+            not reviewed.
           </p>
           <Link href="/plugins" prefetch={false} className="cs-link mt-4 inline-flex min-h-6 items-center text-sm">
             Write a plugin

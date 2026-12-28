@@ -62,7 +62,7 @@ export function AppSetup({
 
   return (
     <div className="dx-apps">
-      <p className="dx-head-k">Connect in a minute</p>
+      <p className="dx-head-k">Connect your app</p>
       <div className="dx-apps-key">
         <label htmlFor={inputId}>Your key</label>
         <input
@@ -82,10 +82,10 @@ export function AppSetup({
           {bad ? (
             "That doesn't look like a key. Keys start with cs_live_."
           ) : key ? (
-            "Filled in below. Your key stays in this tab and is never saved."
+            "Your key is filled in below. It stays in this tab and is never saved."
           ) : (
             <>
-              Stays in this tab, never saved. No key yet?{" "}
+              Your key stays in this tab and is never saved.{" "}
               <a href="/map?settings=keys" className="dx-link">
                 Get a free key
               </a>
