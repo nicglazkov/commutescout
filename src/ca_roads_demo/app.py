@@ -424,6 +424,10 @@ async def answer_stream(
                           tokens, answer_chars, started, True)
             yield _sse({"done": True})
             return
+        if any(b.type == "text" and b.text.strip() for b in response.content):
+            # A note before a lookup is its own paragraph, not the start
+            # of the answer that follows it.
+            yield _sse({"text": "\n\n"})
         messages.append({"role": "assistant", "content": response.content})
         results = []
         for block in tool_uses:
