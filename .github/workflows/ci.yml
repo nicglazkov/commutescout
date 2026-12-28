@@ -52,7 +52,12 @@ jobs:
           # constraints file as a manifest. If a fix is not published
           # yet, add "--ignore-vuln <ID>" here with a comment saying why
           # and when to remove it, rather than leaving main red.
-          pip-audit
+          #
+          # CVE-2026-137940 (2026-12-27): a crash in Pillow's ImageMath
+          # integer divide and modulo. Nothing here uses ImageMath, and no
+          # fixed release exists yet (13.0.0 is the newest). Remove this
+          # once a patched Pillow is out and pinned in constraints.txt.
+          pip-audit --ignore-vuln CVE-2026-137940
 
   site:
     runs-on: ubuntu-24.04
