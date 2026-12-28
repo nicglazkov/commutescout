@@ -20,7 +20,7 @@ WATCH_CSS = (STATIC / "watch.css").read_text(encoding="utf-8")
 # Account controls live in the Settings pane on the map page.
 SETTINGS_IDS = ["who", "deleteacct", "acctmsg"]
 WATCH_IDS = [
-    "signin", "googlebtn", "email", "emailbtn", "signinmsg", "gate",
+    "signin", "googlebtn", "email", "signincheck", "emailbtn", "signinmsg", "gate",
     "gatetext", "code", "redeembtn", "gatemsg", "appzone", "mode-circle",
     "mode-polygon", "mode-route", "shapehint", "polytools", "undopt",
     "clearpts", "routerow", "rw-buffer",
