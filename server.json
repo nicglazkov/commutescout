@@ -6,11 +6,7 @@
     "url": "https://github.com/nicglazkov/commutescout",
     "source": "github"
   },
-<<<<<<< HEAD
   "version": "2.146.12",
-=======
-  "version": "2.146.11",
->>>>>>> origin/main
   "remotes": [
     {
       "type": "streamable-http",
