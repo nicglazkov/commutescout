@@ -1340,9 +1340,18 @@ async def build_markers(box, want, *, geo_only: bool = False, near=None,
                 and lon_min <= lon <= lon_max)
 
     markers = []
+
+    # Only the feeds this answer uses. The map asks for plugin alerts on
+    # every pan, and waiting on all four here let one unreachable Caltrans
+    # host hold those requests for up to 30 s (2026-12-21 to 2027-01-01).
+    async def wanted(kind, fetch):
+        return await fetch() if kind in want else None
+
     chp, lcs, cc, wf = await asyncio.gather(
-        road.incidents(), road.lane_closures(), road.chain_controls(),
-        road.wildfires(),
+        wanted("incident", road.incidents),
+        wanted("closure", road.lane_closures),
+        wanted("chain", road.chain_controls),
+        wanted("fire", road.wildfires),
     )
     if "incident" in want:
         for i in chp.records:

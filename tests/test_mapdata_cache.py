@@ -97,3 +97,28 @@ def test_a_route_ahead_is_its_own_answer_and_keeps_the_relay_warm(monkeypatch):
     # A malformed stretch is ignored, and the plain answer comes from cache.
     assert client.get(base + "&ahead=37.005,-121.995;bogus").status_code == 200
     assert len(calls) == 2
+
+
+async def test_a_plugin_request_never_waits_on_the_california_feeds(monkeypatch):
+    """The map asks for plugin alerts on every pan. Those requests used to
+    await CHP, Caltrans and the wildfire feeds too, so an unreachable
+    Caltrans host stalled panning for up to 30 s."""
+    called = []
+
+    class Road:
+        client = None
+
+        def __getattr__(self, name):
+            async def feed():
+                called.append(name)
+                raise AssertionError(f"{name} was fetched")
+            return feed
+
+    async def no_states(*a, **k):
+        return []
+
+    monkeypatch.setattr(demo_app.tools, "get_road", lambda: Road())
+    monkeypatch.setattr(demo_app.states, "markers_for_bbox", no_states)
+    markers, *_ = await demo_app.build_markers((37.0, -122.5, 38.0, -121.5), {"plugin"})
+    assert called == []
+    assert isinstance(markers, list)

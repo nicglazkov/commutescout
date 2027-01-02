@@ -262,7 +262,10 @@ async def lookup(client, lat: float, lon: float, direction: str | None = None,
                                  headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT_S)
     except (httpx.TimeoutException, httpx.TransportError) as exc:
         raise Busy(f"{type(exc).__name__}") from exc
-    if resp.status_code == 429 or resp.status_code >= 500:
+    # A mirror that refuses us (405 from overpass.openstreetmap.fr since
+    # 2026-12-28) has to cool off like a busy one. Treated as "no answer"
+    # it stayed first in line and spent the whole daily cap on refusals.
+    if resp.status_code in (401, 403, 404, 405, 429) or resp.status_code >= 500:
         raise Busy(f"HTTP {resp.status_code}")
     resp.raise_for_status()
     return pick(resp.json().get("elements"), lat, lon, direction)

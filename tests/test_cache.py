@@ -154,3 +154,65 @@ async def test_keys_are_independent(keys):
     b = await cache.get(keys[1], 60, 300, await make("B"))
     assert a.value == "A"
     assert b.value == "B"
+
+
+async def test_a_dead_upstream_does_not_hold_callers():
+    """Once a fetch has failed, a hanging retry runs in the background:
+    the caller that starts it waits only the grace period, and everyone
+    arriving while it runs is answered at once."""
+    import asyncio
+    import time
+
+    cache = TTLCache()
+    cache.RETRY_AFTER_FAILURE_SECONDS = 0.0
+    cache.RETRY_GRACE_SECONDS = 0.05
+    release = asyncio.Event()
+    state = {"mode": "fail"}
+
+    async def fetch():
+        if state["mode"] == "fail":
+            raise RuntimeError("down")
+        await release.wait()
+        return "good"
+
+    await cache.get("k", 60, 300, fetch)
+    state["mode"] = "hang"
+    started = time.monotonic()
+    first = await cache.get("k", 60, 300, fetch)
+    rest = await asyncio.gather(*(cache.get("k", 60, 300, fetch) for _ in range(5)))
+    assert time.monotonic() - started < 1.0
+    assert not first.served and "down" in first.error
+    assert not any(o.served for o in rest)
+    release.set()  # the upstream answers; the same retry fills the cache
+    await cache._drain()
+    after = await cache.get("k", 60, 300, fetch)
+    assert after.served and after.value == "good"
+
+
+async def test_expired_past_max_serve_with_known_failure_answers_fast():
+    import asyncio
+    import time
+
+    cache = TTLCache()
+    cache.RETRY_AFTER_FAILURE_SECONDS = 0.0
+    cache.RETRY_GRACE_SECONDS = 0.05
+    state = {"mode": "ok"}
+
+    async def fetch():
+        if state["mode"] == "ok":
+            return "good"
+        if state["mode"] == "fail":
+            raise RuntimeError("down")
+        await asyncio.sleep(30)
+
+    await cache.get("k", 0, 300, fetch)
+    state["mode"] = "fail"
+    await cache.get("k", 0, 300, fetch)
+    await cache._drain()
+    state["mode"] = "hang"
+    started = time.monotonic()
+    outcome = await cache.get("k", 0, -1, fetch)  # too old to serve
+    assert time.monotonic() - started < 1.0
+    assert not outcome.served  # never the expired value
+    for task in cache._tasks:
+        task.cancel()
