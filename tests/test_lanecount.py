@@ -147,7 +147,7 @@ def test_lookup_parses_and_identifies_itself():
     assert "commutescout.com" in client.calls[0][2]["User-Agent"]
 
 
-@pytest.mark.parametrize("status", [429, 500, 502, 503, 504])
+@pytest.mark.parametrize("status", [403, 405, 429, 500, 502, 503, 504])
 def test_lookup_busy_raises(status):
     with pytest.raises(lc.Busy):
         asyncio.run(lc.lookup(FakeClient(FakeResp(status, {})), LAT, LON, "S"))

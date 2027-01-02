@@ -6,7 +6,9 @@ immediately from the last good value while a single background task refreshes
 it (stale-while-revalidate), so only the first fetch of a cold key blocks a
 caller. When a refresh fails, the last good value keeps being served (flagged
 stale with the error) until it exceeds ``max_serve``; only then does a caller
-see a failure.
+see a failure. That failure is quick: once an upstream is known to be down,
+its retries run in the background and callers wait at most
+``RETRY_GRACE_SECONDS`` for one.
 """
 
 from __future__ import annotations
@@ -53,6 +55,13 @@ class TTLCache:
     # repeat the same slow failure (observed as an 18-hour map outage).
     RETRY_AFTER_FAILURE_SECONDS = 60.0
 
+    # How long the caller that starts such a retry waits for it. A healthy
+    # upstream answers well inside this, so recovery shows at once; a dead
+    # one no longer holds the request for its whole connect timeout. In
+    # December 2026 Caltrans refused connections for days at a time, and
+    # a third of the map's panning requests took up to 30 s.
+    RETRY_GRACE_SECONDS = 2.0
+
     def __init__(self) -> None:
         self._entries: dict[object, _Entry] = {}
         self._locks: dict[object, asyncio.Lock] = {}
@@ -88,7 +97,28 @@ class TTLCache:
                 entry.value, entry.fetched_at, served=True,
                 stale=error is not None, error=error,
             )
+        if key in self._failed_at:
+            return await self._retry_failed(key, max_serve_seconds, fetch)
         return await self._fetch_blocking(key, ttl_seconds, max_serve_seconds, fetch)
+
+    async def _retry_failed(
+        self,
+        key: object,
+        max_serve_seconds: float,
+        fetch: Callable[[], Awaitable[object]],
+    ) -> CacheOutcome:
+        """Nothing servable and the last fetch failed: report the failure
+        now, retrying off the caller's path once the backoff has passed."""
+        if time.monotonic() - self._failed_at[key] >= self.RETRY_AFTER_FAILURE_SECONDS:
+            task = self._schedule_refresh(key, fetch)
+            if task is not None:
+                await asyncio.wait({task}, timeout=self.RETRY_GRACE_SECONDS)
+                entry = self._entries.get(key)
+                if (entry is not None and key not in self._failed_at
+                        and time.monotonic() - entry.fetched_monotonic <= max_serve_seconds):
+                    return CacheOutcome(entry.value, entry.fetched_at, served=True)
+        return CacheOutcome(None, None, served=False,
+                            error=self._errors.get(key, "recent fetch failed"))
 
     async def _fetch_blocking(
         self,
@@ -135,14 +165,15 @@ class TTLCache:
 
     def _schedule_refresh(
         self, key: object, fetch: Callable[[], Awaitable[object]],
-    ) -> None:
-        """Start one background refresh per key (a no-op if one is running)."""
+    ) -> asyncio.Task | None:
+        """Start one background refresh per key (None if one is running)."""
         if key in self._refreshing:
-            return
+            return None
         self._refreshing.add(key)
         task = asyncio.create_task(self._refresh(key, fetch))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+        return task
 
     async def _refresh(
         self, key: object, fetch: Callable[[], Awaitable[object]],
